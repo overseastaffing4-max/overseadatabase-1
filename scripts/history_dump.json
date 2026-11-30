@@ -1,0 +1,4968 @@
+[
+  {
+    "id": "02PxgOpgVjOd9f423AfE",
+    "projectId": "HzAr0yrjaboldI2BBzwP",
+    "revertedBy": "MIKE THOMPSON",
+    "revertedAt": "2026-09-08T15:43:04.007Z",
+    "date": "2026-09-08T15:42:07.924Z",
+    "action": "MODIFIER",
+    "isReverted": true,
+    "previousState": {
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "remplacantName": "",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "companyName": "HP-One",
+      "comments": "08/28/26 : nou use ancien ekipman an pu project sa // ",
+      "employmentType": "Full-time",
+      "idCreatedBy": "",
+      "createdAt": "2026-08-28T21:59:34.335Z",
+      "trainingDuration": "2 Weeks",
+      "replacementName": "",
+      "replacementNames": [],
+      "startDate": "2026-09-08",
+      "isActive": false,
+      "weeklyHours": "40 Hours",
+      "shiftType": "Day Shift",
+      "employmentStatus": "Upcoming",
+      "languages": [
+        "English"
+      ],
+      "scheduleType": "Training",
+      "equipmentCondition": "N/A",
+      "agentName": "N/A",
+      "isReplacement": "No",
+      "equipmentProvided": "Yes",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "equipmentStatus": "N/A",
+      "endDate": "",
+      "clientAccount": "Michel Aupont",
+      "updatedAt": "2026-08-28T21:59:34.335Z"
+    },
+    "details": "[HP-One - N/A] 2 modifications :\n• Statut d'emploi : \"Upcoming\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "newState": {
+      "weeklyHours": "40 Hours",
+      "languages": [
+        "English"
+      ],
+      "replacementName": "",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "scheduleType": "Training",
+      "shiftType": "Day Shift",
+      "isActive": true,
+      "employmentStatus": "Active",
+      "clientAccount": "Michel Aupont",
+      "updatedAt": "2026-08-28T21:59:34.335Z",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "agentName": "N/A",
+      "endDate": "",
+      "isReplacement": "No",
+      "comments": "08/28/26 : nou use ancien ekipman an pu project sa // ",
+      "equipmentCondition": "N/A",
+      "equipmentProvided": "Yes",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "equipmentStatus": "N/A",
+      "employmentType": "Full-time",
+      "replacementNames": [],
+      "companyName": "HP-One",
+      "trainingDuration": "2 Weeks",
+      "idCreatedBy": "",
+      "startDate": "2026-09-08",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "remplacantName": "",
+      "createdAt": "2026-08-28T21:59:34.335Z"
+    },
+    "nom": "MIKE THOMPSON"
+  },
+  {
+    "id": "1Iody0Y4Rt0qERcNZTFK",
+    "action": "Connexion aux Paramètres",
+    "role": "Super Admin",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788367811,
+      "nanoseconds": 276000000
+    },
+    "user": "MIKE THOMPSON",
+    "nom": "MIKE THOMPSON",
+    "date": "2026-09-02T16:50:09.786Z",
+    "nameUser": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)"
+  },
+  {
+    "id": "1OizcRcyvIeagksU9X2s",
+    "date": "2026-08-28T21:53:14.277Z",
+    "isReverted": false,
+    "details": "Création du projet [HP-One - N/A] :\n• Compte client : Patrick Joseph\n• Horaire : Monday - Friday 09h00 - 05h00PM (40 Hours)\n• Jours de repos : Saturday, Sunday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : 2 Weeks\n• Équipement : Yes (Statut : In Use)\n• Langues : English",
+    "action": "AJOUTER NOUVEL LIGNE",
+    "nom": "MIKE THOMPSON"
+  },
+  {
+    "id": "3c7NfW0R6slNTy9BdPDX",
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "projectId": "sbUGPYbQaR4WHVBVRBvh",
+    "previousState": {
+      "languages": [
+        "English"
+      ],
+      "weeklyHours": "40 Hours",
+      "replacementName": "",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "scheduleType": "Training",
+      "shiftType": "Day Shift",
+      "isActive": true,
+      "employmentStatus": "Active",
+      "clientAccount": "Francois Jean Patrick",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "updatedAt": "2026-09-08T15:43:37.549Z",
+      "agentName": "N/A",
+      "endDate": "",
+      "isReplacement": "No",
+      "comments": "08/28/26 : nou itilize ancien ekipman an pou project sa // ",
+      "equipmentCondition": "N/A",
+      "equipmentProvided": "Yes",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "equipmentStatus": "In Use",
+      "replacementNames": [],
+      "employmentType": "Full-time",
+      "companyName": "HP-One",
+      "trainingDuration": "2 Weeks",
+      "idCreatedBy": "",
+      "startDate": "2026-09-08",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "remplacantName": "",
+      "createdAt": "2026-08-28T21:56:44.704Z"
+    },
+    "date": "2026-09-23T21:40:03.479Z",
+    "newState": {
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "remplacantName": "David Nixon Chery",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "companyName": "HP-One",
+      "comments": "08/28/26 : nou itilize ancien ekipman an pou project sa // 09/23/2026 : project an t fon semaine and apres yo t renvoye training li pou le  21 sept// ",
+      "employmentType": "Full-time",
+      "createdAt": "2026-08-28T21:56:44.704Z",
+      "idCreatedBy": "",
+      "trainingDuration": "2 Weeks",
+      "replacementName": "David Nixon Chery",
+      "replacementNames": [
+        "David Nixon Chery"
+      ],
+      "startDate": "2026-09-08",
+      "isActive": true,
+      "weeklyHours": "40 Hours",
+      "employmentStatus": "Active",
+      "shiftType": "Day Shift",
+      "languages": [
+        "English"
+      ],
+      "scheduleType": "Training",
+      "equipmentCondition": "N/A",
+      "agentName": "Mac Samuel",
+      "isReplacement": "Yes",
+      "equipmentProvided": "Yes",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "equipmentStatus": "In Use",
+      "endDate": "",
+      "clientAccount": "Francois Jean Patrick",
+      "updatedAt": "2026-09-08T15:43:37.549Z"
+    },
+    "isReverted": false,
+    "details": "[HP-One - Mac Samuel] 4 modifications :\n• Nom de l'agent : \"N/A\" ➔ \"Mac Samuel\"\n• Remplacement : \"Non\" ➔ \"Oui\"\n• Nom du remplaçant : \"Non spécifié\" ➔ \"David Nixon Chery\"\n• Commentaires : \"08/28/26 : nou itilize ancien ekipman an pou project sa //\" ➔ \"08/28/26 : nou itilize ancien ekipman an pou project sa // 09/23/2026 : project an t fon semaine and apres yo t renvoye training li pou le  21 sept//\""
+  },
+  {
+    "id": "44jW5vP3WuPkdiAC1ekm",
+    "projectId": "OUFI0VVttHKz4jQjINHg",
+    "newState": {
+      "replacementName": "",
+      "startDate": "2026-06-08",
+      "trainingDuration": "2 Weeks ",
+      "isReplacement": "No",
+      "replacementNames": [],
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "comments": "nou poko itilize, equipement company an, nou use Comet pou pran kntwol equipment an depi lotbo an. ajan an ap travay sou APP COMET lan.\n",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 238000000
+      },
+      "clientAccount": "Magdala Jn Simon",
+      "equipmentCondition": null,
+      "idCreatedBy": null,
+      "companyName": "Perdeceoed",
+      "isActive": false,
+      "trainingSchedule": "",
+      "endDate": null,
+      "updatedAt": "2026-08-24T14:19:53.406Z",
+      "equipmentStatus": null,
+      "remplacantName": "",
+      "equipmentProvided": "Yes",
+      "scheduleType": "Production",
+      "agentName": "Roselye Handslande Louis",
+      "languages": [
+        "English"
+      ],
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "shiftType": "Day Shift",
+      "weeklyHours": "40 Hours",
+      "employmentType": "Full-time",
+      "employmentStatus": "Production"
+    },
+    "nom": "MIKE THOMPSON",
+    "action": "MODIFIER",
+    "date": "2026-08-24T22:52:12.682Z",
+    "details": "[Perdeceoed - Roselye Handslande Louis] 5 modifications :\n• Nom de l'entreprise : \"Perdeceo\" ➔ \"Perdeceoed\"\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday, 9:00 AM - 5:30 PM\"\n• Heures par semaine : \"40\" ➔ \"40 Hours\"\n• Statut d'activité : \"Actif\" ➔ \"Inactif\"",
+    "isReverted": false,
+    "previousState": {
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 238000000
+      },
+      "remplacantName": "",
+      "isActive": true,
+      "employmentStatus": "Production",
+      "weeklyHours": "40",
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "startDate": "2026-06-08",
+      "endDate": null,
+      "equipmentStatus": null,
+      "employmentType": "Full-time",
+      "comments": "nou poko itilize, equipement company an, nou use Comet pou pran kntwol equipment an depi lotbo an. ajan an ap travay sou APP COMET lan.\n",
+      "companyName": "Perdeceo",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "clientAccount": "Magdala Jn Simon",
+      "agentName": "Roselye Handslande Louis",
+      "isReplacement": "No",
+      "equipmentProvided": "Yes",
+      "updatedAt": "2026-08-24T14:19:53.406Z",
+      "replacementName": "",
+      "shiftType": "Day Shift",
+      "trainingDuration": "2 Weeks ",
+      "equipmentCondition": null,
+      "languages": [
+        "English"
+      ],
+      "replacementNames": [],
+      "idCreatedBy": null
+    }
+  },
+  {
+    "id": "5EFGW2ZeGzzjvO7h33VJ",
+    "date": "2026-08-27T02:58:02.866Z",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "nom": "MIKE THOMPSON",
+    "action": "Connexion aux Paramètres",
+    "user": "MIKE THOMPSON",
+    "nameUser": "MIKE THOMPSON",
+    "role": "Super Admin",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787799482,
+      "nanoseconds": 933000000
+    }
+  },
+  {
+    "id": "5yoXNAmiGoqna75ucqaL",
+    "details": "[Automated Health Care - Millien Wood-Kelly] 5 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday, 8:30 AM - 4:30 PM\"\n• Horaire de travail : \"Monday to Friday, 8:30 AM - 4:30 PM\" ➔ \"Monday - Friday, 8:30 AM - 4:30 PM\"\n• Statut d'emploi : \"Upcoming\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "isReverted": false,
+    "nom": "MIKE THOMPSON",
+    "previousState": {
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786380023,
+        "nanoseconds": 656000000
+      },
+      "remplacantName": "Dave Kenley",
+      "isActive": false,
+      "employmentStatus": "Upcoming",
+      "weeklyHours": "40 h",
+      "workSchedule": "Monday to Friday, 8:30 AM - 4:30 PM",
+      "startDate": "2025-09-24",
+      "endDate": null,
+      "equipmentStatus": "In Use",
+      "employmentType": "Full-time",
+      "comments": null,
+      "companyName": "Automated Health Care",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "clientAccount": "Jean Choisil Duckens",
+      "agentName": "Millien Wood-Kelly",
+      "isReplacement": "Yes",
+      "equipmentProvided": "Yes",
+      "updatedAt": "2026-08-24T18:25:54.101Z",
+      "replacementName": "Dave Kenley",
+      "shiftType": "Day Shift",
+      "trainingDuration": "1 Month",
+      "equipmentCondition": null,
+      "languages": [
+        "English",
+        "Haitian Creole"
+      ],
+      "replacementNames": [
+        "Dave Kenley"
+      ],
+      "idCreatedBy": null
+    },
+    "date": "2026-08-24T21:13:40.781Z",
+    "newState": {
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "replacementName": "Dave Kenley",
+      "equipmentProvided": "Yes",
+      "trainingDuration": "1 Month",
+      "replacementNames": [
+        "Dave Kenley"
+      ],
+      "employmentType": "Full-time",
+      "workSchedule": "Monday - Friday, 8:30 AM - 4:30 PM",
+      "trainingSchedule": "",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786380023,
+        "nanoseconds": 656000000
+      },
+      "remplacantName": "Dave Kenley",
+      "weeklyHours": "40 h",
+      "startDate": "2025-09-24",
+      "endDate": null,
+      "equipmentStatus": "In Use",
+      "scheduleType": "Production",
+      "shiftType": "Day Shift",
+      "idCreatedBy": null,
+      "isActive": true,
+      "languages": [
+        "English",
+        "Haitian Creole"
+      ],
+      "equipmentCondition": null,
+      "agentName": "Millien Wood-Kelly",
+      "isReplacement": "Yes",
+      "employmentStatus": "Active",
+      "companyName": "Automated Health Care",
+      "clientAccount": "Jean Choisil Duckens",
+      "productionSchedule": "Monday - Friday, 8:30 AM - 4:30 PM",
+      "comments": null,
+      "updatedAt": "2026-08-24T18:25:54.101Z"
+    },
+    "action": "MODIFIER",
+    "projectId": "xwciBe09jTraBK6JZyr5"
+  },
+  {
+    "id": "7LKFh3YIO56ufOfNWN4N",
+    "details": "[HP-One  - N/A] 2 modifications :\n• Statut d'emploi : \"Upcoming\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "isReverted": false,
+    "nom": "MIKE THOMPSON",
+    "previousState": {
+      "comments": "08/28/26 : nou itilize ansyen equipement project sa pou nou fel //",
+      "idCreatedBy": "",
+      "remplacantName": "",
+      "equipmentCondition": "N/A",
+      "isReplacement": "No",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "clientAccount": "Trisha Vilmont",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "replacementName": "",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "isActive": false,
+      "createdAt": "2026-08-28T22:01:51.600Z",
+      "employmentType": "Full-time",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "startDate": "2026-09-08",
+      "companyName": "HP-One ",
+      "shiftType": "Day Shift",
+      "endDate": "",
+      "languages": [
+        "English"
+      ],
+      "employmentStatus": "Upcoming",
+      "equipmentStatus": "In Use",
+      "agentName": "N/A",
+      "weeklyHours": "40 Hours ",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "updatedAt": "2026-08-28T22:01:51.600Z",
+      "scheduleType": "Training",
+      "equipmentProvided": "Yes"
+    },
+    "date": "2026-09-08T15:43:57.396Z",
+    "newState": {
+      "comments": "08/28/26 : nou itilize ansyen equipement project sa pou nou fel //",
+      "updatedAt": "2026-08-28T22:01:51.600Z",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "clientAccount": "Trisha Vilmont",
+      "scheduleType": "Training",
+      "idCreatedBy": "",
+      "employmentType": "Full-time",
+      "equipmentStatus": "In Use",
+      "equipmentCondition": "N/A",
+      "agentName": "N/A",
+      "isReplacement": "No",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "languages": [
+        "English"
+      ],
+      "isActive": true,
+      "remplacantName": "",
+      "shiftType": "Day Shift",
+      "employmentStatus": "Active",
+      "companyName": "HP-One ",
+      "startDate": "2026-09-08",
+      "replacementNames": [],
+      "equipmentProvided": "Yes",
+      "replacementName": "",
+      "endDate": "",
+      "trainingDuration": "2 Weeks",
+      "createdAt": "2026-08-28T22:01:51.600Z",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "weeklyHours": "40 Hours ",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM"
+    },
+    "action": "MODIFIER",
+    "projectId": "jXAs1S0HhBGk7PSlkfhQ"
+  },
+  {
+    "id": "7SwjyAu2CWC6ONlmWITB",
+    "action": "Connexion aux Paramètres",
+    "date": "2026-09-14T06:10:41.367Z",
+    "user": "MIKE THOMPSON",
+    "nameUser": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "nom": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1789366241,
+      "nanoseconds": 853000000
+    },
+    "role": "Super Admin"
+  },
+  {
+    "id": "8jPUotxLI9qGuzuLjzGv",
+    "nom": "MIKE THOMPSON",
+    "details": "[Victoria Secret - Rebecca Bien Aime] 5 modifications :\n• Horaire de production : \"Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM\" ➔ \"Monday - Tuesday - Thursday- Friday - Saturday 12h30PM - 10h30PM\"\n• Horaire de formation : \"11h30AM - 07h30PM\" ➔ \"Monday - Friday 11h30AM - 07h30PM\"\n• Horaire de travail : \"Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM\" ➔ \"Monday - Tuesday - Thursday- Friday - Saturday 12h30PM - 10h30PM\"\n• Jours de repos : \"Sunday, Thursday\" ➔ \"Sunday, Wednesday\"\n• Commentaires : \"orientation le 20/ 4 semaines training\" ➔ \"orientation le 20 sp 2026/ 4 semaines training /I9 lan t fet on site , c t username lan ki t fel and for ping ID set up, c t avec ID user an t fel pase tou.\"",
+    "projectId": "FdrhMH9CKPpWETBAAtSZ",
+    "action": "MODIFIER",
+    "isReverted": false,
+    "previousState": {
+      "comments": "orientation le 20/ 4 semaines training",
+      "updatedAt": "2026-08-24T22:38:52.630Z",
+      "dayOff": [
+        "Sunday",
+        "Thursday"
+      ],
+      "clientAccount": "Magdala Jn Simon",
+      "scheduleType": "Production",
+      "employmentType": "Full-time",
+      "equipmentStatus": "N/A",
+      "idCreatedBy": "",
+      "equipmentCondition": "N/A",
+      "agentName": "Rebecca Bien Aime",
+      "isReplacement": "No",
+      "productionSchedule": "Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM",
+      "languages": [
+        "English"
+      ],
+      "remplacantName": "",
+      "isActive": true,
+      "employmentStatus": "Active",
+      "shiftType": "Day Shift",
+      "companyName": "Victoria Secret",
+      "startDate": "2026-08-24",
+      "replacementNames": [],
+      "equipmentProvided": "No",
+      "replacementName": "",
+      "endDate": "",
+      "trainingDuration": "1 Month",
+      "createdAt": "2026-08-19T22:03:17.578Z",
+      "workSchedule": "Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM",
+      "weeklyHours": "40 Hours",
+      "trainingSchedule": "11h30AM - 07h30PM"
+    },
+    "newState": {
+      "shiftType": "Day Shift",
+      "remplacantName": "",
+      "equipmentProvided": "No",
+      "weeklyHours": "40 Hours",
+      "workSchedule": "Monday - Tuesday - Thursday- Friday - Saturday 12h30PM - 10h30PM",
+      "languages": [
+        "English"
+      ],
+      "employmentType": "Full-time",
+      "agentName": "Rebecca Bien Aime",
+      "replacementName": "",
+      "productionSchedule": "Monday - Tuesday - Thursday- Friday - Saturday 12h30PM - 10h30PM",
+      "employmentStatus": "Active",
+      "updatedAt": "2026-08-24T22:38:52.630Z",
+      "equipmentCondition": "N/A",
+      "companyName": "Victoria Secret",
+      "scheduleType": "Production",
+      "endDate": "",
+      "trainingDuration": "1 Month",
+      "isReplacement": "No",
+      "replacementNames": [],
+      "isActive": true,
+      "clientAccount": "Magdala Jn Simon",
+      "createdAt": "2026-08-19T22:03:17.578Z",
+      "equipmentStatus": "N/A",
+      "dayOff": [
+        "Sunday",
+        "Wednesday"
+      ],
+      "comments": "orientation le 20 sp 2026/ 4 semaines training /I9 lan t fet on site , c t username lan ki t fel and for ping ID set up, c t avec ID user an t fel pase tou.",
+      "trainingSchedule": "Monday - Friday 11h30AM - 07h30PM",
+      "idCreatedBy": "",
+      "startDate": "2026-08-24"
+    },
+    "date": "2026-08-24T22:46:43.162Z"
+  },
+  {
+    "id": "8qjieTUAldszhNIGN4cc",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787773471,
+      "nanoseconds": 708000000
+    },
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "role": "Super Admin",
+    "nameUser": "MIKE THOMPSON",
+    "nom": "MIKE THOMPSON",
+    "user": "MIKE THOMPSON",
+    "date": "2026-08-26T19:44:32.421Z",
+    "action": "Connexion aux Paramètres"
+  },
+  {
+    "id": "8ugTnlJ6Sh1VwO2zoSfv",
+    "action": "Connexion aux Paramètres",
+    "role": "Super Admin",
+    "user": "MIKE THOMPSON",
+    "date": "2026-09-16T20:10:02.636Z",
+    "nameUser": "MIKE THOMPSON",
+    "nom": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1789589403,
+      "nanoseconds": 518000000
+    }
+  },
+  {
+    "id": "9mnqS8XK3H8kwNGeFX46",
+    "isReverted": false,
+    "date": "2026-08-28T21:56:46.381Z",
+    "nom": "MIKE THOMPSON",
+    "details": "Création du projet [HP-One - N/A] :\n• Compte client : Francois Jean Patrick\n• Horaire : Monday - Friday 09h00 - 05h00PM (40 Hours)\n• Jours de repos : Sunday, Saturday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : 2 Weeks\n• Équipement : Yes (Statut : In Use)\n• Langues : English",
+    "action": "AJOUTER NOUVEL LIGNE"
+  },
+  {
+    "id": "ACoMDEkRPl8zIQcpRtVd",
+    "isReverted": false,
+    "nom": "MIKE THOMPSON",
+    "previousState": {
+      "comments": "Chak semaine schedule lan chanje / ",
+      "updatedAt": "2026-08-24T23:15:32.270Z",
+      "dayOff": [
+        "Tuesday",
+        "Friday",
+        "Saturday"
+      ],
+      "clientAccount": "Patrick Joseph",
+      "scheduleType": "Production",
+      "employmentType": "Full-time",
+      "equipmentStatus": "In Use",
+      "idCreatedBy": null,
+      "equipmentCondition": null,
+      "agentName": "Roody Alphonse",
+      "productionSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "isReplacement": "No",
+      "languages": [
+        "English"
+      ],
+      "isActive": true,
+      "remplacantName": "",
+      "shiftType": "Night Shift",
+      "employmentStatus": "Active",
+      "companyName": "Victoria Secret",
+      "startDate": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1743292800,
+        "nanoseconds": 0
+      },
+      "replacementNames": [],
+      "equipmentProvided": "Yes",
+      "replacementName": "",
+      "endDate": null,
+      "trainingDuration": "1 month",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 193000000
+      },
+      "workSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "weeklyHours": "40 Hours",
+      "trainingSchedule": "Monday - Friday 11h00 AM - 08h30PM"
+    },
+    "newState": {
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 193000000
+      },
+      "remplacantName": "",
+      "isActive": true,
+      "employmentStatus": "Active",
+      "startDate": "2025-03-30",
+      "weeklyHours": "40 Hours",
+      "workSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "endDate": null,
+      "equipmentStatus": "In Use",
+      "comments": "Chak semaine schedule lan chanje / ",
+      "employmentType": "Full-time",
+      "trainingSchedule": "Monday - Friday 11h00 AM - 08h30PM",
+      "companyName": "Victoria Secret",
+      "dayOff": [
+        "Tuesday",
+        "Friday",
+        "Saturday"
+      ],
+      "clientAccount": "Patrick Joseph",
+      "scheduleType": "Production",
+      "agentName": "Roody Alphonse",
+      "isReplacement": "No",
+      "equipmentProvided": "Yes",
+      "updatedAt": "2026-08-24T23:15:32.270Z",
+      "replacementName": "",
+      "productionSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "shiftType": "Night Shift",
+      "trainingDuration": "1 month",
+      "equipmentCondition": null,
+      "languages": [
+        "English"
+      ],
+      "replacementNames": [],
+      "idCreatedBy": null
+    },
+    "date": "2026-08-24T23:19:15.163Z",
+    "action": "MODIFIER",
+    "projectId": "SKttmQ5yUQUzUOSDHgYj",
+    "details": "[Victoria Secret - Roody Alphonse] Mise à jour enregistrée (aucun champ modifié)."
+  },
+  {
+    "id": "BntyPRRjlLC8oIhN8NPl",
+    "action": "AJOUTER NOUVEL LIGNE",
+    "nom": "MIKE THOMPSON",
+    "details": "Création du projet [HP-One - N/A] :\n• Compte client : Patrick Joseph\n• Horaire : Monday - Friday 09h00AM - 05h00PM (40 Hours)\n• Jours de repos : Sunday, Saturday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : 2 Weeks\n• Équipement : Yes (Statut : In Use)\n• Langues : English",
+    "date": "2026-08-27T02:52:30.665Z",
+    "isReverted": false
+  },
+  {
+    "id": "DVsItDFNHiHRqUfvDKV3",
+    "previousState": {
+      "dayOff": [
+        "Tuesday",
+        "Friday",
+        "Saturday"
+      ],
+      "workSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "languages": [
+        "English"
+      ],
+      "idCreatedBy": null,
+      "trainingDuration": null,
+      "comments": null,
+      "employmentType": "Full-time",
+      "endDate": null,
+      "shiftType": "Night Shift",
+      "equipmentProvided": null,
+      "isReplacement": null,
+      "employmentStatus": "Production",
+      "startDate": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1743292800,
+        "nanoseconds": 0
+      },
+      "companyName": "Victoria Secret",
+      "updatedAt": "2026-08-18T15:56:31.749Z",
+      "equipmentCondition": null,
+      "agentName": "Roody Alphonse",
+      "weeklyHours": "40",
+      "equipmentStatus": null,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 193000000
+      },
+      "isActive": true,
+      "clientAccount": "Patrick Joseph"
+    },
+    "nom": "MIKE THOMPSON",
+    "action": "MODIFIER",
+    "isReverted": false,
+    "newState": {
+      "trainingSchedule": "Monday - Friday 11h00 AM - 08h30PM",
+      "remplacantName": "",
+      "workSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "dayOff": [
+        "Tuesday",
+        "Friday",
+        "Saturday"
+      ],
+      "companyName": "Victoria Secret",
+      "comments": "Chak semaine schedule lan chanje / ",
+      "employmentType": "Full-time",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 193000000
+      },
+      "idCreatedBy": null,
+      "trainingDuration": "1 month",
+      "replacementName": "",
+      "replacementNames": [],
+      "startDate": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1743292800,
+        "nanoseconds": 0
+      },
+      "isActive": false,
+      "weeklyHours": "40 Hours",
+      "employmentStatus": "Production",
+      "shiftType": "Night Shift",
+      "languages": [
+        "English"
+      ],
+      "scheduleType": "Production",
+      "equipmentCondition": null,
+      "agentName": "Roody Alphonse",
+      "isReplacement": "No",
+      "equipmentProvided": "Yes",
+      "equipmentStatus": "In Use",
+      "productionSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "endDate": null,
+      "clientAccount": "Patrick Joseph",
+      "updatedAt": "2026-08-18T15:56:31.749Z"
+    },
+    "details": "[Victoria Secret - Roody Alphonse] 10 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM\"\n• Horaire de formation : \"Non spécifié\" ➔ \"Monday - Friday 11h00 AM - 08h30PM\"\n• Heures par semaine : \"40\" ➔ \"40 Hours\"\n• Durée de formation : \"Non spécifié\" ➔ \"1 month\"\n• Remplacement : \"Non spécifié\" ➔ \"Non\"\n• Commentaires : \"Non spécifié\" ➔ \"Chak semaine schedule lan chanje /\"\n• Équipement fourni : \"Non spécifié\" ➔ \"Yes\"\n• Statut équipement : \"Non spécifié\" ➔ \"In Use\"\n• Statut d'activité : \"Actif\" ➔ \"Inactif\"",
+    "projectId": "SKttmQ5yUQUzUOSDHgYj",
+    "date": "2026-08-24T23:06:55.043Z"
+  },
+  {
+    "id": "DYroQTiBZURPyI72QxmM",
+    "previousState": {
+      "trainingSchedule": "",
+      "remplacantName": "",
+      "workSchedule": "Monday to Friday, 11:00 AM - 8:00 PM",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "companyName": "Harris & Harris",
+      "comments": "",
+      "employmentType": "Full-time",
+      "idCreatedBy": "",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 883000000
+      },
+      "trainingDuration": "3 months",
+      "replacementNames": [],
+      "replacementName": "",
+      "startDate": "2025-03-31",
+      "isActive": false,
+      "weeklyHours": "40",
+      "shiftType": "Day Shift",
+      "employmentStatus": "Terminated",
+      "languages": [
+        "English"
+      ],
+      "scheduleType": "Production",
+      "equipmentCondition": "N/A",
+      "agentName": "Guerlande Jean Pierre",
+      "isReplacement": "No",
+      "equipmentProvided": "Yes",
+      "productionSchedule": "Monday to Friday, 11:00 AM - 8:00 PM",
+      "equipmentStatus": "In Use",
+      "endDate": "",
+      "clientAccount": "Trisha Vilmont",
+      "updatedAt": "2026-08-24T18:54:27.103Z"
+    },
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "isReverted": false,
+    "details": "[Harris & Harris - Guerlande Jean Pierre] 6 modifications :\n• Horaire de production : \"Monday to Friday, 11:00 AM - 8:00 PM\" ➔ \"Monday - Friday, 11:00 AM - 8:00 PM\"\n• Horaire de travail : \"Monday to Friday, 11:00 AM - 8:00 PM\" ➔ \"Monday - Friday, 11:00 AM - 8:00 PM\"\n• Heures par semaine : \"40\" ➔ \"40 Hours\"\n• Statut d'emploi : \"Terminated\" ➔ \"Active\"\n• Commentaires : \"Non spécifié\" ➔ \"nou t itilize ID Trisha an pu project an /\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "newState": {
+      "comments": "nou t itilize ID Trisha an pu project an / ",
+      "updatedAt": "2026-08-24T18:54:27.103Z",
+      "productionSchedule": "Monday - Friday, 11:00 AM - 8:00 PM",
+      "employmentType": "Full-time",
+      "clientAccount": "Trisha Vilmont",
+      "weeklyHours": "40 Hours",
+      "equipmentCondition": "N/A",
+      "agentName": "Guerlande Jean Pierre",
+      "isReplacement": "No",
+      "languages": [
+        "English"
+      ],
+      "isActive": true,
+      "remplacantName": "",
+      "employmentStatus": "Active",
+      "shiftType": "Day Shift",
+      "workSchedule": "Monday - Friday, 11:00 AM - 8:00 PM",
+      "equipmentStatus": "In Use",
+      "companyName": "Harris & Harris",
+      "startDate": "2025-03-31",
+      "equipmentProvided": "Yes",
+      "endDate": "",
+      "replacementNames": [],
+      "trainingDuration": "3 months",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 883000000
+      },
+      "trainingSchedule": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "scheduleType": "Production",
+      "idCreatedBy": "",
+      "replacementName": ""
+    },
+    "projectId": "4ZPkH1oynIDwNNmwpA1t",
+    "date": "2026-08-24T22:16:10.376Z"
+  },
+  {
+    "id": "EsNm2pjWkrzGLymUKo72",
+    "isReverted": false,
+    "date": "2026-08-24T22:11:44.797Z",
+    "previousState": {
+      "equipmentProvided": "Yes",
+      "isActive": false,
+      "equipmentStatus": "In Use",
+      "idCreatedBy": null,
+      "endDate": null,
+      "trainingSchedule": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "comments": null,
+      "scheduleType": "Production",
+      "startDate": "2025-04-07",
+      "clientAccount": "Patrick Joseph",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 477000000
+      },
+      "trainingDuration": "2 Weeks",
+      "companyName": "Connexus",
+      "replacementNames": [],
+      "isReplacement": "No",
+      "languages": [
+        "English",
+        "French"
+      ],
+      "replacementName": "",
+      "employmentStatus": "Inactive",
+      "equipmentCondition": null,
+      "shiftType": "Day Shift",
+      "productionSchedule": "Monday to Friday, 8:30 AM - 5:30 PM",
+      "remplacantName": "",
+      "updatedAt": "2026-08-24T18:53:37.527Z",
+      "weeklyHours": "40",
+      "workSchedule": "Monday to Friday, 8:30 AM - 5:30 PM",
+      "employmentType": "Full-time",
+      "agentName": "Erique Allan J."
+    },
+    "details": "[Connexus - Erique Allan J.] 3 modifications :\n• Horaire de production : \"Monday to Friday, 8:30 AM - 5:30 PM\" ➔ \"Monday - Friday, 8:30 AM - 5:30 PM\"\n• Horaire de travail : \"Monday to Friday, 8:30 AM - 5:30 PM\" ➔ \"Monday - Friday, 8:30 AM - 5:30 PM\"\n• Heures par semaine : \"40\" ➔ \"40 Hours\"",
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "shiftType": "Day Shift",
+      "endDate": null,
+      "idCreatedBy": null,
+      "languages": [
+        "English",
+        "French"
+      ],
+      "trainingSchedule": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "equipmentProvided": "Yes",
+      "replacementName": "",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "workSchedule": "Monday - Friday, 8:30 AM - 5:30 PM",
+      "agentName": "Erique Allan J.",
+      "companyName": "Connexus",
+      "updatedAt": "2026-08-24T18:53:37.527Z",
+      "isActive": false,
+      "employmentType": "Full-time",
+      "employmentStatus": "Inactive",
+      "equipmentStatus": "In Use",
+      "equipmentCondition": null,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 477000000
+      },
+      "remplacantName": "",
+      "comments": null,
+      "weeklyHours": "40 Hours",
+      "clientAccount": "Patrick Joseph",
+      "productionSchedule": "Monday - Friday, 8:30 AM - 5:30 PM",
+      "startDate": "2025-04-07",
+      "scheduleType": "Production",
+      "isReplacement": "No"
+    },
+    "projectId": "Btfbr9PUt02jWazwLmX4"
+  },
+  {
+    "id": "FcT0FpoRfe8YxGpWkwSB",
+    "details": "Connexion au panneau de configuration des paramètres par Ziggy (Admin)",
+    "role": "Admin",
+    "nom": "Ziggy",
+    "action": "Connexion aux Paramètres",
+    "user": "Ziggy",
+    "nameUser": "Ziggy",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788967570,
+      "nanoseconds": 288000000
+    },
+    "date": "2026-09-09T15:26:09.261Z"
+  },
+  {
+    "id": "G4GOu0wIxm1BLH6N44CE",
+    "date": "2026-08-26T19:46:18.576Z",
+    "nameUser": "MIKE THOMPSON",
+    "user": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "action": "Connexion aux Paramètres",
+    "nom": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787773578,
+      "nanoseconds": 334000000
+    },
+    "role": "Super Admin"
+  },
+  {
+    "id": "GhqnQHB9OGoxq11JwRP0",
+    "user": "Henry",
+    "date": "2026-08-26T19:51:21.084Z",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787773880,
+      "nanoseconds": 522000000
+    },
+    "action": "Connexion aux Paramètres",
+    "details": "Connexion au panneau de configuration des paramètres par Henry (Admin)",
+    "nom": "Henry",
+    "nameUser": "Henry",
+    "role": "Admin"
+  },
+  {
+    "id": "GrUAsTVNm5MtuK3xfoW1",
+    "details": "[Robert Half - Nojer Rony Victor] 1 modification :\n• Statut d'emploi : \"Upcoming\" ➔ \"Terminated\"",
+    "projectId": "4qFMdntsRLGzFicaE9My",
+    "newState": {
+      "equipmentProvided": "Yes",
+      "isActive": false,
+      "equipmentStatus": "N/A",
+      "idCreatedBy": "",
+      "endDate": "",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "comments": "",
+      "scheduleType": "Training",
+      "startDate": "2026-09-08",
+      "clientAccount": "Francois Jean Patrick",
+      "createdAt": "2026-08-24T22:58:01.983Z",
+      "companyName": "Robert Half",
+      "trainingDuration": "2 Weeks",
+      "replacementNames": [],
+      "isReplacement": "No",
+      "languages": [
+        "English",
+        "French"
+      ],
+      "replacementName": "",
+      "employmentStatus": "Terminated",
+      "equipmentCondition": "N/A",
+      "shiftType": "Day Shift",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "remplacantName": "",
+      "updatedAt": "2026-08-24T22:58:01.983Z",
+      "weeklyHours": "35 Hours",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "employmentType": "Full-time",
+      "agentName": "Nojer Rony Victor"
+    },
+    "previousState": {
+      "comments": "",
+      "updatedAt": "2026-08-24T22:58:01.983Z",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "employmentType": "Full-time",
+      "clientAccount": "Francois Jean Patrick",
+      "weeklyHours": "35 Hours",
+      "equipmentCondition": "N/A",
+      "agentName": "Nojer Rony Victor",
+      "isReplacement": "No",
+      "languages": [
+        "English",
+        "French"
+      ],
+      "isActive": false,
+      "remplacantName": "",
+      "employmentStatus": "Upcoming",
+      "shiftType": "Day Shift",
+      "equipmentStatus": "N/A",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "companyName": "Robert Half",
+      "equipmentProvided": "Yes",
+      "startDate": "2026-09-08",
+      "endDate": "",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "createdAt": "2026-08-24T22:58:01.983Z",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "scheduleType": "Training",
+      "idCreatedBy": "",
+      "replacementName": ""
+    },
+    "date": "2026-09-06T15:36:44.311Z",
+    "isReverted": false,
+    "nom": "MIKE THOMPSON",
+    "action": "MODIFIER"
+  },
+  {
+    "id": "HMnssE7UJqIeAYYMe5IQ",
+    "isReverted": false,
+    "newState": {
+      "remplacantName": "",
+      "scheduleType": "Training",
+      "updatedAt": "2026-08-24T18:24:39.907Z",
+      "replacementNames": [],
+      "companyName": "Teleperformance",
+      "agentName": "Audrey Jade Montesimas",
+      "equipmentProvided": "No",
+      "comments": "system check start on, sep 3rd and sep 4th 2026 / ",
+      "trainingDuration": "2 Week",
+      "replacementName": "",
+      "trainingSchedule": "Tuesday – Saturday 11h:00 AM – 08h:00 PM",
+      "clientAccount": "Magdala Jn Simon",
+      "languages": [
+        "English"
+      ],
+      "employmentType": "Full-time",
+      "idCreatedBy": "",
+      "isActive": false,
+      "isReplacement": "No",
+      "dayOff": [
+        "Monday",
+        "Sunday"
+      ],
+      "shiftType": "Day Shift",
+      "weeklyHours": "40 Hours",
+      "equipmentCondition": "N/A",
+      "startDate": "2026-09-03",
+      "workSchedule": "Tuesday – Saturday 11h:00 AM – 08h:00 PM",
+      "productionSchedule": "Monday - Friday 09h00AM - 05h00PM",
+      "equipmentStatus": "N/A",
+      "createdAt": "2026-08-24T18:17:49.123Z",
+      "endDate": "",
+      "employmentStatus": "Upcoming"
+    },
+    "date": "2026-08-24T22:34:17.591Z",
+    "action": "MODIFIER",
+    "projectId": "yEBfsQrxTlXQJCua9dj5",
+    "previousState": {
+      "comments": "system check start on, sep 3rd and sep 4th 2026 / ",
+      "updatedAt": "2026-08-24T18:24:39.907Z",
+      "employmentType": "Full-time",
+      "clientAccount": "Magdala Jn Simon",
+      "weeklyHours": "40 Hours",
+      "equipmentCondition": "N/A",
+      "agentName": "Audrey Jade Montesimas",
+      "isReplacement": "No",
+      "languages": [
+        "English"
+      ],
+      "isActive": true,
+      "remplacantName": "",
+      "employmentStatus": "Upcoming",
+      "shiftType": "Day Shift",
+      "workSchedule": "09h00AM - 05h00PM",
+      "equipmentStatus": "N/A",
+      "companyName": "Teleperformance",
+      "startDate": "2026-09-03",
+      "equipmentProvided": "No",
+      "endDate": "",
+      "replacementNames": [],
+      "trainingDuration": "2 Week",
+      "createdAt": "2026-08-24T18:17:49.123Z",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "idCreatedBy": "",
+      "replacementName": ""
+    },
+    "nom": "MIKE THOMPSON",
+    "details": "[Teleperformance - Audrey Jade Montesimas] 6 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Formation (Training)\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday 09h00AM - 05h00PM\"\n• Horaire de formation : \"Non spécifié\" ➔ \"Tuesday – Saturday 11h:00 AM – 08h:00 PM\"\n• Horaire de travail : \"09h00AM - 05h00PM\" ➔ \"Tuesday – Saturday 11h:00 AM – 08h:00 PM\"\n• Jours de repos : \"Sunday, Saturday\" ➔ \"Monday, Sunday\"\n• Statut d'activité : \"Actif\" ➔ \"Inactif\""
+  },
+  {
+    "id": "HhnnIdcYnmq3rrOlPVGS",
+    "details": "[Iqor - Richardson Jean Louis] 2 modifications :\n• Statut d'emploi : \"Production\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "date": "2026-08-24T22:28:12.648Z",
+    "action": "MODIFIER",
+    "isReverted": false,
+    "projectId": "kNQeOTjZnRlm8rc97S5q",
+    "previousState": {
+      "replacementNames": [],
+      "trainingDuration": "1 Month",
+      "remplacantName": "",
+      "startDate": "2025-08-28",
+      "weeklyHours": "40 hours ",
+      "isReplacement": "No",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 40000000
+      },
+      "trainingSchedule": "",
+      "scheduleType": "Production",
+      "clientAccount": "Patrick Joseph",
+      "employmentType": "Full-time",
+      "replacementName": "",
+      "languages": [
+        "English"
+      ],
+      "productionSchedule": "Monday - Friday, 8:30 AM - 5:00 PM",
+      "idCreatedBy": null,
+      "comments": null,
+      "endDate": null,
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "equipmentCondition": null,
+      "equipmentProvided": "Yes",
+      "workSchedule": "Monday - Friday, 8:30 AM - 5:00 PM",
+      "updatedAt": "2026-08-24T22:27:46.430Z",
+      "isActive": false,
+      "companyName": "Iqor",
+      "equipmentStatus": "In Use",
+      "employmentStatus": "Production",
+      "agentName": "Richardson Jean Louis"
+    },
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "trainingDuration": "1 Month",
+      "replacementNames": [],
+      "updatedAt": "2026-08-24T22:27:46.430Z",
+      "replacementName": "",
+      "comments": null,
+      "idCreatedBy": null,
+      "employmentType": "Full-time",
+      "equipmentProvided": "Yes",
+      "agentName": "Richardson Jean Louis",
+      "workSchedule": "Monday - Friday, 8:30 AM - 5:00 PM",
+      "languages": [
+        "English"
+      ],
+      "companyName": "Iqor",
+      "isActive": true,
+      "clientAccount": "Patrick Joseph",
+      "trainingSchedule": "",
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "remplacantName": "",
+      "isReplacement": "No",
+      "startDate": "2025-08-28",
+      "equipmentStatus": "In Use",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 40000000
+      },
+      "endDate": null,
+      "equipmentCondition": null,
+      "productionSchedule": "Monday - Friday, 8:30 AM - 5:00 PM",
+      "weeklyHours": "40 hours ",
+      "scheduleType": "Production",
+      "employmentStatus": "Active"
+    }
+  },
+  {
+    "id": "Hti07Fl4cJQzEsY2sS3T",
+    "date": "2026-08-24T22:26:57.564Z",
+    "projectId": "XsYQDBvmBeQ1gD9FHE03",
+    "previousState": {
+      "isReplacement": "No",
+      "endDate": null,
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "clientAccount": "Jean Choisil Duckens",
+      "weeklyHours": "40 hours",
+      "remplacantName": "",
+      "replacementName": "",
+      "equipmentCondition": null,
+      "startDate": "2025-01-27",
+      "employmentType": "Full-time",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "trainingSchedule": "",
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 935000000
+      },
+      "companyName": "Hp-One",
+      "languages": [
+        "English"
+      ],
+      "comments": null,
+      "shiftType": "Day Shift",
+      "equipmentProvided": "Yes",
+      "equipmentStatus": "In Use",
+      "updatedAt": "2026-08-24T22:25:51.215Z",
+      "scheduleType": "Production",
+      "isActive": false,
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "employmentStatus": "Production",
+      "agentName": "Rodenson Exilus",
+      "idCreatedBy": null
+    },
+    "newState": {
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 935000000
+      },
+      "trainingDuration": "2 Weeks",
+      "replacementNames": [],
+      "equipmentProvided": "Yes",
+      "isActive": true,
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "startDate": "2025-01-27",
+      "equipmentStatus": "In Use",
+      "remplacantName": "",
+      "comments": null,
+      "weeklyHours": "40 hours",
+      "isReplacement": "No",
+      "trainingSchedule": "",
+      "clientAccount": "Jean Choisil Duckens",
+      "employmentType": "Full-time",
+      "idCreatedBy": null,
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "agentName": "Rodenson Exilus",
+      "updatedAt": "2026-08-24T22:25:51.215Z",
+      "replacementName": "",
+      "scheduleType": "Production",
+      "equipmentCondition": null,
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "endDate": null,
+      "languages": [
+        "English"
+      ],
+      "companyName": "Hp-One",
+      "employmentStatus": "Active"
+    },
+    "details": "[Hp-One - Rodenson Exilus] 2 modifications :\n• Statut d'emploi : \"Production\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "isReverted": false,
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON"
+  },
+  {
+    "id": "I5lzwBZEJuekyjN8Q0vB",
+    "role": "Super Admin",
+    "nom": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "action": "Connexion aux Paramètres",
+    "user": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788882154,
+      "nanoseconds": 811000000
+    },
+    "date": "2026-09-08T15:42:41.370Z",
+    "nameUser": "MIKE THOMPSON"
+  },
+  {
+    "id": "IVhwPp60kbkuZ1QqCKK0",
+    "isReverted": false,
+    "previousState": {
+      "endDate": null,
+      "replacementNames": [],
+      "trainingDuration": "1 Month",
+      "remplacantName": "",
+      "equipmentStatus": "In Use",
+      "equipmentProvided": "Yes",
+      "equipmentCondition": null,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 40000000
+      },
+      "weeklyHours": "40 hours ",
+      "employmentType": "Full-time",
+      "startDate": "2025-08-28",
+      "shiftType": "Day Shift",
+      "isActive": true,
+      "idCreatedBy": null,
+      "languages": [
+        "English"
+      ],
+      "comments": null,
+      "employmentStatus": "Production",
+      "workSchedule": "Monday - Friday, 8:30 AM - 5:00 PM",
+      "replacementName": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "agentName": "Richardson Jean Louis",
+      "isReplacement": "No",
+      "updatedAt": "2026-08-24T14:11:06.043Z",
+      "companyName": "Iqor",
+      "clientAccount": "Patrick Joseph"
+    },
+    "newState": {
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 40000000
+      },
+      "trainingDuration": "1 Month",
+      "equipmentProvided": "Yes",
+      "replacementNames": [],
+      "isActive": false,
+      "workSchedule": "Monday - Friday, 8:30 AM - 5:00 PM",
+      "startDate": "2025-08-28",
+      "equipmentStatus": "In Use",
+      "remplacantName": "",
+      "comments": null,
+      "weeklyHours": "40 hours ",
+      "isReplacement": "No",
+      "trainingSchedule": "",
+      "clientAccount": "Patrick Joseph",
+      "employmentType": "Full-time",
+      "idCreatedBy": null,
+      "productionSchedule": "Monday - Friday, 8:30 AM - 5:00 PM",
+      "agentName": "Richardson Jean Louis",
+      "replacementName": "",
+      "updatedAt": "2026-08-24T14:11:06.043Z",
+      "scheduleType": "Production",
+      "equipmentCondition": null,
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "endDate": null,
+      "languages": [
+        "English"
+      ],
+      "companyName": "Iqor",
+      "employmentStatus": "Production"
+    },
+    "projectId": "kNQeOTjZnRlm8rc97S5q",
+    "nom": "MIKE THOMPSON",
+    "date": "2026-08-24T22:27:46.638Z",
+    "details": "[Iqor - Richardson Jean Louis] 3 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday, 8:30 AM - 5:00 PM\"\n• Statut d'activité : \"Actif\" ➔ \"Inactif\"",
+    "action": "MODIFIER"
+  },
+  {
+    "id": "IsUpQaF3NhDagDc2wIV1",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788966806,
+      "nanoseconds": 935000000
+    },
+    "role": "Super Admin",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "nameUser": "MIKE THOMPSON",
+    "nom": "MIKE THOMPSON",
+    "user": "MIKE THOMPSON",
+    "date": "2026-09-09T15:13:26.100Z",
+    "action": "Connexion aux Paramètres"
+  },
+  {
+    "id": "JtvX6NAe9BoZLs7V0EIp",
+    "action": "MODIFIER",
+    "previousState": {
+      "createdAt": "2026-08-10T16:12:45.090Z",
+      "trainingDuration": "1 Month",
+      "replacementNames": [],
+      "equipmentProvided": "Yes",
+      "isActive": true,
+      "workSchedule": "Monday - Friday, 8:00 AM - 5:30 PM",
+      "startDate": "2025-02-24",
+      "equipmentStatus": "In Use",
+      "remplacantName": "",
+      "comments": null,
+      "isReplacement": "No",
+      "weeklyHours": "40 Hours ",
+      "clientAccount": "Michel Aupont",
+      "employmentType": "Full-time",
+      "idCreatedBy": null,
+      "agentName": "Peterson Michel",
+      "replacementName": "",
+      "updatedAt": "2026-08-24T14:21:35.212Z",
+      "equipmentCondition": null,
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "endDate": "",
+      "languages": [
+        "English"
+      ],
+      "companyName": "RemX Husqvarna",
+      "employmentStatus": "Production"
+    },
+    "projectId": "lQr9K3lwkLGUzlVEgINj",
+    "newState": {
+      "isReplacement": "No",
+      "trainingDuration": "1 Month",
+      "scheduleType": "Production",
+      "replacementNames": [],
+      "clientAccount": "Michel Aupont",
+      "equipmentProvided": "Yes",
+      "trainingSchedule": "",
+      "startDate": "2025-02-24",
+      "endDate": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "createdAt": "2026-08-10T16:12:45.090Z",
+      "equipmentStatus": "In Use",
+      "weeklyHours": "40 Hours ",
+      "workSchedule": "Monday - Friday, 8:00 AM - 5:30 PM",
+      "languages": [
+        "English"
+      ],
+      "comments": null,
+      "shiftType": "Day Shift",
+      "remplacantName": "",
+      "idCreatedBy": null,
+      "isActive": false,
+      "updatedAt": "2026-08-24T14:21:35.212Z",
+      "companyName": "RemX Husqvarna",
+      "productionSchedule": "Monday - Friday, 8:00 AM - 5:30 PM",
+      "employmentStatus": "Inactive",
+      "replacementName": "",
+      "employmentType": "Full-time",
+      "agentName": "Peterson Michel",
+      "equipmentCondition": null
+    },
+    "date": "2026-09-08T17:32:50.025Z",
+    "isReverted": false,
+    "nom": "MIKE THOMPSON",
+    "details": "[RemX Husqvarna - Peterson Michel] 4 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday, 8:00 AM - 5:30 PM\"\n• Statut d'emploi : \"Production\" ➔ \"Inactive\"\n• Statut d'activité : \"Actif\" ➔ \"Inactif\""
+  },
+  {
+    "id": "L23D0NCPUm5e1SB4Ydkv",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787776186,
+      "nanoseconds": 294000000
+    },
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "role": "Super Admin",
+    "action": "Connexion aux Paramètres",
+    "nom": "MIKE THOMPSON",
+    "nameUser": "MIKE THOMPSON",
+    "date": "2026-08-26T20:29:46.621Z",
+    "user": "MIKE THOMPSON"
+  },
+  {
+    "id": "LnlKA5bwuevPRh2MA4HR",
+    "date": "2026-08-26T20:34:36.468Z",
+    "action": "Connexion aux Paramètres",
+    "user": "Ziggy",
+    "nameUser": "Ziggy",
+    "details": "Connexion au panneau de configuration des paramètres par Ziggy (Admin)",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787776475,
+      "nanoseconds": 837000000
+    },
+    "role": "Admin",
+    "nom": "Ziggy"
+  },
+  {
+    "id": "MICb0Qt0DP4sah180UM4",
+    "projectId": "uxxxJwWHcj4rccFLKmxw",
+    "isReverted": false,
+    "previousState": {
+      "employmentStatus": "Active",
+      "employmentType": "Full-time",
+      "languages": [
+        "English"
+      ],
+      "weeklyHours": "40 h",
+      "comments": "orientation : 20 Aout/ 4 semaines training from 24 Aout - 18 septembre ",
+      "companyName": "Victoria Secret",
+      "shiftType": "Day Shift",
+      "idCreatedBy": "",
+      "workSchedule": "11h30AM - 07h30 PM",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "equipmentStatus": "N/A",
+      "isReplacement": "No",
+      "equipmentCondition": "N/A",
+      "equipmentProvided": "No",
+      "remplacantName": "",
+      "startDate": "2026-08-24",
+      "updatedAt": "2026-08-19T20:59:34.298Z",
+      "replacementName": "",
+      "agentName": "Joachim roody",
+      "createdAt": "2026-08-19T20:53:22.690Z",
+      "endDate": "",
+      "trainingDuration": "2 Weeks",
+      "isActive": true,
+      "clientAccount": "Alain Icart"
+    },
+    "newState": {
+      "createdAt": "2026-08-19T20:53:22.690Z",
+      "trainingDuration": "2 Weeks",
+      "replacementNames": [],
+      "equipmentProvided": "No",
+      "isActive": true,
+      "workSchedule": "Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM",
+      "startDate": "2026-08-24",
+      "equipmentStatus": "N/A",
+      "remplacantName": "",
+      "comments": "orientation : 20 Aout/ 4 semaines training from 24 Aout - 18 septembre ",
+      "weeklyHours": "40 h",
+      "isReplacement": "No",
+      "trainingSchedule": "Monday - Friday 11h30AM - 07h30PM",
+      "clientAccount": "Alain Icart",
+      "employmentType": "Full-time",
+      "idCreatedBy": "",
+      "productionSchedule": "Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM",
+      "agentName": "Joachim roody",
+      "replacementName": "",
+      "updatedAt": "2026-08-19T20:59:34.298Z",
+      "scheduleType": "Production",
+      "equipmentCondition": "N/A",
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Sunday",
+        "Thursday"
+      ],
+      "endDate": "",
+      "languages": [
+        "English"
+      ],
+      "companyName": "Victoria Secret",
+      "employmentStatus": "Active"
+    },
+    "date": "2026-08-24T22:43:38.701Z",
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "details": "[Victoria Secret - Joachim roody] 5 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM\"\n• Horaire de formation : \"Non spécifié\" ➔ \"Monday - Friday 11h30AM - 07h30PM\"\n• Horaire de travail : \"11h30AM - 07h30 PM\" ➔ \"Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM\"\n• Jours de repos : \"Saturday, Sunday\" ➔ \"Sunday, Thursday\""
+  },
+  {
+    "id": "NGGhVSD9j4gLNdi7lcdZ",
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "isReverted": false,
+    "newState": {
+      "isReplacement": "No",
+      "trainingDuration": "1 Month",
+      "scheduleType": "Production",
+      "replacementNames": [],
+      "clientAccount": "Magdala Jn Simon",
+      "equipmentProvided": "No",
+      "trainingSchedule": "11h30AM - 07h30PM",
+      "startDate": "2026-08-24",
+      "endDate": "",
+      "dayOff": [
+        "Sunday",
+        "Thursday"
+      ],
+      "createdAt": "2026-08-19T22:03:17.578Z",
+      "weeklyHours": "40 Hours",
+      "equipmentStatus": "N/A",
+      "workSchedule": "Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM",
+      "languages": [
+        "English"
+      ],
+      "comments": "orientation le 20/ 4 semaines training",
+      "shiftType": "Day Shift",
+      "idCreatedBy": "",
+      "remplacantName": "",
+      "companyName": "Victoria Secret",
+      "updatedAt": "2026-08-24T19:15:14.473Z",
+      "isActive": true,
+      "productionSchedule": "Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM",
+      "employmentStatus": "Active",
+      "employmentType": "Full-time",
+      "replacementName": "",
+      "agentName": "Rebecca Bien Aime",
+      "equipmentCondition": "N/A"
+    },
+    "date": "2026-08-24T22:38:53.972Z",
+    "details": "[Victoria Secret - Rebecca Bien Aime] 5 modifications :\n• Type d'horaire : \"Formation (Training)\" ➔ \"Production\"\n• Horaire de production : \"12h30PM - 10h30PM\" ➔ \"Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM\"\n• Horaire de travail : \"11h30AM - 07h30PM\" ➔ \"Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM\"\n• Jours de repos : \"Saturday, Sunday\" ➔ \"Sunday, Thursday\"\n• Heures par semaine : \"40 h\" ➔ \"40 Hours\"",
+    "previousState": {
+      "workSchedule": "11h30AM - 07h30PM",
+      "endDate": "",
+      "updatedAt": "2026-08-24T19:15:14.473Z",
+      "trainingDuration": "1 Month",
+      "replacementNames": [],
+      "replacementName": "",
+      "weeklyHours": "40 h",
+      "remplacantName": "",
+      "agentName": "Rebecca Bien Aime",
+      "languages": [
+        "English"
+      ],
+      "employmentType": "Full-time",
+      "isReplacement": "No",
+      "equipmentProvided": "No",
+      "shiftType": "Day Shift",
+      "trainingSchedule": "11h30AM - 07h30PM",
+      "clientAccount": "Magdala Jn Simon",
+      "isActive": true,
+      "equipmentStatus": "N/A",
+      "startDate": "2026-08-24",
+      "equipmentCondition": "N/A",
+      "companyName": "Victoria Secret",
+      "createdAt": "2026-08-19T22:03:17.578Z",
+      "scheduleType": "Training",
+      "productionSchedule": "12h30PM - 10h30PM",
+      "comments": "orientation le 20/ 4 semaines training",
+      "idCreatedBy": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "employmentStatus": "Active"
+    },
+    "projectId": "FdrhMH9CKPpWETBAAtSZ"
+  },
+  {
+    "id": "NOVaY1OqJM9snryjPmyF",
+    "action": "Connexion aux Paramètres",
+    "nom": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "user": "MIKE THOMPSON",
+    "date": "2026-09-01T17:34:45.392Z",
+    "role": "Super Admin",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788284086,
+      "nanoseconds": 927000000
+    },
+    "nameUser": "MIKE THOMPSON"
+  },
+  {
+    "id": "ORenLvmeXor2s8VycHDH",
+    "nom": "MIKE THOMPSON",
+    "date": "2026-09-08T16:15:20.575Z",
+    "user": "MIKE THOMPSON",
+    "nameUser": "MIKE THOMPSON",
+    "role": "Super Admin",
+    "action": "Connexion aux Paramètres",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788884121,
+      "nanoseconds": 882000000
+    }
+  },
+  {
+    "id": "OUUiwjTx82p66FhYfJ5U",
+    "details": "Création du projet [Automated Health Care - Paulemond Salomon] :\n• Compte client : Paul Wesny\n• Horaire : Monday - Friday 09h00AM - 05h30PM (40 hours)\n• Jours de repos : Saturday, Sunday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : 1 Week\n• Équipement : Yes (Statut : N/A)\n• Langues : English, Haitian Creole",
+    "action": "AJOUTER NOUVEL LIGNE",
+    "nom": "MIKE THOMPSON",
+    "isReverted": false,
+    "date": "2026-09-08T19:56:43.650Z"
+  },
+  {
+    "id": "PKYPq3fwt2s6mSxFSLdq",
+    "details": "Connexion au panneau de configuration des paramètres par CADET JOHN (Admin)",
+    "action": "Connexion aux Paramètres",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787755387,
+      "nanoseconds": 732000000
+    },
+    "nom": "CADET JOHN",
+    "nameUser": "CADET JOHN",
+    "user": "CADET JOHN",
+    "date": "2026-08-26T14:43:06.285Z",
+    "role": "Admin"
+  },
+  {
+    "id": "Pdxhwq5CNe3e4NbbXh4f",
+    "isReverted": false,
+    "action": "MODIFIER",
+    "details": "[HP-One - N/A] 2 modifications :\n• Statut d'emploi : \"Upcoming\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "newState": {
+      "isReplacement": "No",
+      "trainingDuration": "2 Weeks",
+      "scheduleType": "Training",
+      "replacementNames": [],
+      "clientAccount": "Francois Jean Patrick",
+      "equipmentProvided": "Yes",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "startDate": "2026-09-08",
+      "endDate": "",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "createdAt": "2026-08-28T21:56:44.704Z",
+      "weeklyHours": "40 Hours",
+      "equipmentStatus": "In Use",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "languages": [
+        "English"
+      ],
+      "comments": "08/28/26 : nou itilize ancien ekipman an pou project sa // ",
+      "shiftType": "Day Shift",
+      "idCreatedBy": "",
+      "remplacantName": "",
+      "updatedAt": "2026-08-28T21:56:44.704Z",
+      "isActive": true,
+      "companyName": "HP-One",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "employmentStatus": "Active",
+      "employmentType": "Full-time",
+      "replacementName": "",
+      "agentName": "N/A",
+      "equipmentCondition": "N/A"
+    },
+    "date": "2026-09-08T15:43:37.838Z",
+    "projectId": "sbUGPYbQaR4WHVBVRBvh",
+    "previousState": {
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "comments": "08/28/26 : nou itilize ancien ekipman an pou project sa // ",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "companyName": "HP-One",
+      "replacementNames": [],
+      "createdAt": "2026-08-28T21:56:44.704Z",
+      "idCreatedBy": "",
+      "trainingDuration": "2 Weeks",
+      "scheduleType": "Training",
+      "equipmentCondition": "N/A",
+      "isActive": false,
+      "startDate": "2026-09-08",
+      "equipmentStatus": "In Use",
+      "endDate": "",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "clientAccount": "Francois Jean Patrick",
+      "shiftType": "Day Shift",
+      "weeklyHours": "40 Hours",
+      "languages": [
+        "English"
+      ],
+      "isReplacement": "No",
+      "employmentStatus": "Upcoming",
+      "employmentType": "Full-time",
+      "equipmentProvided": "Yes",
+      "agentName": "N/A",
+      "remplacantName": "",
+      "updatedAt": "2026-08-28T21:56:44.704Z",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "replacementName": ""
+    },
+    "nom": "MIKE THOMPSON"
+  },
+  {
+    "id": "PiITrKh0xFlT4DhBAkrr",
+    "action": "Connexion aux Paramètres",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787755223,
+      "nanoseconds": 42000000
+    },
+    "nom": "MIKE THOMPSON",
+    "user": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "nameUser": "MIKE THOMPSON",
+    "date": "2026-08-26T14:40:23.145Z",
+    "role": "Super Admin"
+  },
+  {
+    "id": "QfudCKltE5XhCBSwJDXQ",
+    "date": "2026-09-08T20:03:43.650Z",
+    "user": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "action": "Connexion aux Paramètres",
+    "nom": "MIKE THOMPSON",
+    "role": "Super Admin",
+    "nameUser": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788897818,
+      "nanoseconds": 55000000
+    }
+  },
+  {
+    "id": "QiIPCppwEN7v1pYoxzJn",
+    "details": "[K12 School - Farah Joseph] 1 modification :\n• Commentaires : \"Company sent the equipment but we're using our laptop thanks to some set up made on the laptop.\" ➔ \"08/26/26 : Company sent the equipment but we're using our laptop thanks to some set up made on the laptop.\"",
+    "action": "MODIFIER",
+    "projectId": "an0z2h0WVNG9i85Gl3Bm",
+    "nom": "MIKE THOMPSON",
+    "date": "2026-08-28T22:07:26.940Z",
+    "previousState": {
+      "isReplacement": "No",
+      "trainingDuration": "2 Weeks",
+      "scheduleType": "Production",
+      "replacementNames": [],
+      "clientAccount": "Magdala Jn Simon",
+      "equipmentProvided": "Yes",
+      "trainingSchedule": "",
+      "startDate": "2026-07-27",
+      "endDate": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "createdAt": "2026-08-10T16:12:45.332Z",
+      "weeklyHours": "40 hours ",
+      "equipmentStatus": "In Use",
+      "workSchedule": "Monday - Friday, 12h00PM - 08h30PM",
+      "languages": [
+        "English"
+      ],
+      "comments": "Company sent the equipment but we're using our laptop thanks to some set up made on the laptop.",
+      "shiftType": "Day Shift",
+      "remplacantName": "",
+      "idCreatedBy": null,
+      "updatedAt": "2026-08-24T22:28:42.246Z",
+      "isActive": true,
+      "companyName": "K12 School",
+      "productionSchedule": "Monday - Friday, 12h00PM - 08h30PM",
+      "employmentStatus": "Active",
+      "replacementName": "",
+      "employmentType": "Full-time",
+      "agentName": "Farah Joseph",
+      "equipmentCondition": null
+    },
+    "isReverted": false,
+    "newState": {
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "comments": "08/26/26 : Company sent the equipment but we're using our laptop thanks to some set up made on the laptop.",
+      "trainingSchedule": "",
+      "companyName": "K12 School",
+      "replacementNames": [],
+      "idCreatedBy": null,
+      "createdAt": "2026-08-10T16:12:45.332Z",
+      "trainingDuration": "2 Weeks",
+      "scheduleType": "Production",
+      "equipmentCondition": null,
+      "isActive": true,
+      "startDate": "2026-07-27",
+      "equipmentStatus": "In Use",
+      "endDate": "",
+      "productionSchedule": "Monday - Friday, 12h00PM - 08h30PM",
+      "clientAccount": "Magdala Jn Simon",
+      "shiftType": "Day Shift",
+      "weeklyHours": "40 hours ",
+      "languages": [
+        "English"
+      ],
+      "isReplacement": "No",
+      "employmentStatus": "Active",
+      "employmentType": "Full-time",
+      "equipmentProvided": "Yes",
+      "agentName": "Farah Joseph",
+      "remplacantName": "",
+      "updatedAt": "2026-08-24T22:28:42.246Z",
+      "workSchedule": "Monday - Friday, 12h00PM - 08h30PM",
+      "replacementName": ""
+    }
+  },
+  {
+    "id": "S9Q0wFKEv0FC4GrxhpFF",
+    "details": "[Centauri Health Solutions - St Hubert Lenz Kervens] 1 modification :\n• Nom de l'entreprise : \"Cenyauri Health Solution\" ➔ \"Centauri Health Solutions\"",
+    "action": "MODIFIER",
+    "projectId": "iYPFeSawonpz7QG2rVvk",
+    "date": "2026-09-23T21:36:35.965Z",
+    "previousState": {
+      "comments": null,
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "companyName": "Cenyauri Health Solution",
+      "createdAt": "2026-08-10T16:12:44.398Z",
+      "equipmentCondition": null,
+      "employmentStatus": "Active",
+      "idCreatedBy": null,
+      "isActive": true,
+      "startDate": "2026-02-09",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "endDate": "",
+      "equipmentStatus": null,
+      "weeklyHours": "40 Hours",
+      "equipmentProvided": null,
+      "shiftType": "Day Shift",
+      "scheduleType": "Production",
+      "isReplacement": "No",
+      "employmentType": "Full-time",
+      "replacementNames": [],
+      "trainingDuration": "2 weeks ",
+      "languages": [
+        "English"
+      ],
+      "clientAccount": "Patrick Joseph",
+      "trainingSchedule": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "agentName": "St Hubert Lenz Kervens",
+      "updatedAt": "2026-08-24T21:40:50.384Z",
+      "replacementName": "",
+      "remplacantName": ""
+    },
+    "nom": "MIKE THOMPSON",
+    "isReverted": false,
+    "newState": {
+      "trainingSchedule": "",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "startDate": "2026-02-09",
+      "equipmentCondition": null,
+      "comments": null,
+      "createdAt": "2026-08-10T16:12:44.398Z",
+      "equipmentStatus": null,
+      "isReplacement": "No",
+      "weeklyHours": "40 Hours",
+      "trainingDuration": "2 weeks ",
+      "scheduleType": "Production",
+      "replacementNames": [],
+      "clientAccount": "Patrick Joseph",
+      "isActive": true,
+      "idCreatedBy": null,
+      "employmentStatus": "Active",
+      "updatedAt": "2026-08-24T21:40:50.384Z",
+      "employmentType": "Full-time",
+      "agentName": "St Hubert Lenz Kervens",
+      "replacementName": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "languages": [
+        "English"
+      ],
+      "equipmentProvided": null,
+      "endDate": "",
+      "companyName": "Centauri Health Solutions",
+      "remplacantName": "",
+      "shiftType": "Day Shift"
+    }
+  },
+  {
+    "id": "ScXGUhXTqVIpTMK7xbB5",
+    "nameUser": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "role": "Super Admin",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787776550,
+      "nanoseconds": 573000000
+    },
+    "date": "2026-08-26T20:35:51.513Z",
+    "user": "MIKE THOMPSON",
+    "nom": "MIKE THOMPSON",
+    "action": "Connexion aux Paramètres"
+  },
+  {
+    "id": "SuqyoFBOqfxPrJlOw8Br",
+    "action": "RETOUR EN ARRIÈRE",
+    "details": "[HP-One - N/A] RETOUR EN ARRIÈRE (Restauration effectuée par MIKE THOMPSON) :\n• Annulation de la modification du 08/09/2026 11:42:07\n• Statut d'emploi : \"Active\" ➔ \"Upcoming\"\n• Statut d'activité : \"Actif\" ➔ \"Inactif\"",
+    "nom": "MIKE THOMPSON",
+    "isReverted": false,
+    "projectId": "HzAr0yrjaboldI2BBzwP",
+    "date": "2026-09-08T15:43:04.203Z"
+  },
+  {
+    "id": "THnSoV8r5md8Ek4di4xM",
+    "date": "2026-08-24T22:47:06.616Z",
+    "newState": {
+      "trainingSchedule": "Monday - Friday 11h30AM - 07h30PM",
+      "productionSchedule": "Monday - Tuesday - Thursday- Friday - Saturday 12h30PM - 10h30PM",
+      "startDate": "2026-08-24",
+      "equipmentCondition": "N/A",
+      "comments": "orientation le 20 sp 2026/ 4 semaines training /I9 lan t fet on site , c t username lan ki t fel and for ping ID set up, c t avec ID user an t fel pase tou.",
+      "createdAt": "2026-08-19T22:03:17.578Z",
+      "equipmentStatus": "N/A",
+      "weeklyHours": "40 Hours",
+      "isReplacement": "No",
+      "trainingDuration": "1 Month",
+      "scheduleType": "Training",
+      "replacementNames": [],
+      "isActive": true,
+      "clientAccount": "Magdala Jn Simon",
+      "idCreatedBy": "",
+      "employmentStatus": "Active",
+      "updatedAt": "2026-08-24T22:46:41.966Z",
+      "employmentType": "Full-time",
+      "agentName": "Rebecca Bien Aime",
+      "replacementName": "",
+      "dayOff": [
+        "Sunday",
+        "Wednesday"
+      ],
+      "workSchedule": "Monday - Friday 11h30AM - 07h30PM",
+      "languages": [
+        "English"
+      ],
+      "equipmentProvided": "No",
+      "endDate": "",
+      "companyName": "Victoria Secret",
+      "shiftType": "Day Shift",
+      "remplacantName": ""
+    },
+    "projectId": "FdrhMH9CKPpWETBAAtSZ",
+    "previousState": {
+      "comments": "orientation le 20 sp 2026/ 4 semaines training /I9 lan t fet on site , c t username lan ki t fel and for ping ID set up, c t avec ID user an t fel pase tou.",
+      "companyName": "Victoria Secret",
+      "workSchedule": "Monday - Tuesday - Thursday- Friday - Saturday 12h30PM - 10h30PM",
+      "createdAt": "2026-08-19T22:03:17.578Z",
+      "equipmentCondition": "N/A",
+      "employmentStatus": "Active",
+      "idCreatedBy": "",
+      "isActive": true,
+      "startDate": "2026-08-24",
+      "productionSchedule": "Monday - Tuesday - Thursday- Friday - Saturday 12h30PM - 10h30PM",
+      "endDate": "",
+      "equipmentStatus": "N/A",
+      "weeklyHours": "40 Hours",
+      "equipmentProvided": "No",
+      "shiftType": "Day Shift",
+      "scheduleType": "Production",
+      "isReplacement": "No",
+      "employmentType": "Full-time",
+      "replacementNames": [],
+      "trainingDuration": "1 Month",
+      "languages": [
+        "English"
+      ],
+      "clientAccount": "Magdala Jn Simon",
+      "trainingSchedule": "Monday - Friday 11h30AM - 07h30PM",
+      "dayOff": [
+        "Sunday",
+        "Wednesday"
+      ],
+      "agentName": "Rebecca Bien Aime",
+      "updatedAt": "2026-08-24T22:46:41.966Z",
+      "replacementName": "",
+      "remplacantName": ""
+    },
+    "action": "MODIFIER",
+    "details": "[Victoria Secret - Rebecca Bien Aime] 2 modifications :\n• Type d'horaire : \"Production\" ➔ \"Formation (Training)\"\n• Horaire de travail : \"Monday - Tuesday - Thursday- Friday - Saturday 12h30PM - 10h30PM\" ➔ \"Monday - Friday 11h30AM - 07h30PM\"",
+    "isReverted": false,
+    "nom": "MIKE THOMPSON"
+  },
+  {
+    "id": "U3srSYT6oLIhKS5jEqQv",
+    "date": "2026-09-23T14:18:56.418Z",
+    "action": "AJOUTER NOUVEL LIGNE",
+    "nom": "MIKE THOMPSON",
+    "details": "Création du projet [Convey Health Solutions - Christ-Anne Bianca Noel] :\n• Compte client : Trisha Vilmont\n• Horaire : N/A (40 Hours)\n• Jours de repos : Saturday, Sunday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : N/A\n• Équipement : Yes (Statut : N/A)\n• Langues : English",
+    "isReverted": false
+  },
+  {
+    "id": "UZEtLAHlOjBSON6uGWaw",
+    "details": "[HP-One  - Nathanaëlle Louis] 2 modifications :\n• Nom de l'agent : \"N/A\" ➔ \"Nathanaëlle Louis\"\n• Type d'horaire : \"Formation (Training)\" ➔ \"Production\"",
+    "action": "MODIFIER",
+    "projectId": "jXAs1S0HhBGk7PSlkfhQ",
+    "previousState": {
+      "comments": "08/28/26 : nou itilize ansyen equipement project sa pou nou fel //",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "companyName": "HP-One ",
+      "createdAt": "2026-08-28T22:01:51.600Z",
+      "equipmentCondition": "N/A",
+      "employmentStatus": "Active",
+      "idCreatedBy": "",
+      "isActive": true,
+      "startDate": "2026-09-08",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "endDate": "",
+      "equipmentStatus": "In Use",
+      "weeklyHours": "40 Hours ",
+      "equipmentProvided": "Yes",
+      "scheduleType": "Training",
+      "shiftType": "Day Shift",
+      "isReplacement": "No",
+      "employmentType": "Full-time",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "languages": [
+        "English"
+      ],
+      "clientAccount": "Trisha Vilmont",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "agentName": "N/A",
+      "updatedAt": "2026-09-08T15:43:57.053Z",
+      "replacementName": "",
+      "remplacantName": ""
+    },
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "clientAccount": "Trisha Vilmont",
+      "equipmentStatus": "In Use",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "agentName": "Nathanaëlle Louis",
+      "isActive": true,
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "companyName": "HP-One ",
+      "remplacantName": "",
+      "isReplacement": "No",
+      "updatedAt": "2026-09-08T15:43:57.053Z",
+      "endDate": "",
+      "shiftType": "Day Shift",
+      "comments": "08/28/26 : nou itilize ansyen equipement project sa pou nou fel //",
+      "idCreatedBy": "",
+      "languages": [
+        "English"
+      ],
+      "replacementNames": [],
+      "employmentType": "Full-time",
+      "trainingDuration": "2 Weeks",
+      "createdAt": "2026-08-28T22:01:51.600Z",
+      "employmentStatus": "Active",
+      "scheduleType": "Production",
+      "dayOff": [
+        "Sunday",
+        "Saturday"
+      ],
+      "weeklyHours": "40 Hours ",
+      "replacementName": "",
+      "startDate": "2026-09-08",
+      "equipmentCondition": "N/A",
+      "equipmentProvided": "Yes",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM"
+    },
+    "date": "2026-09-23T21:41:43.210Z",
+    "isReverted": false
+  },
+  {
+    "id": "V0QW3oaVCQi7URR5fgXY",
+    "nom": "MIKE THOMPSON",
+    "user": "MIKE THOMPSON",
+    "date": "2026-09-14T06:11:47.938Z",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "role": "Super Admin",
+    "action": "Connexion aux Paramètres",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1789366307,
+      "nanoseconds": 981000000
+    },
+    "nameUser": "MIKE THOMPSON"
+  },
+  {
+    "id": "VAsfhqPN3IdTmyOEgrJl",
+    "role": "Admin",
+    "action": "Connexion aux Paramètres",
+    "nom": "CADET JOHN",
+    "details": "Connexion au panneau de configuration des paramètres par CADET JOHN (Admin)",
+    "user": "CADET JOHN",
+    "nameUser": "CADET JOHN",
+    "date": "2026-08-26T14:31:42.364Z",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787754703,
+      "nanoseconds": 825000000
+    }
+  },
+  {
+    "id": "VP6KSWWycAY6x2RcJTcZ",
+    "previousState": {
+      "clientAccount": "Magdala Jn Simon",
+      "equipmentStatus": null,
+      "agentName": "Farah Joseph",
+      "isActive": true,
+      "workSchedule": "Monday - Friday, 12h00PM - 08h30PM",
+      "companyName": "K12 School",
+      "remplacantName": "",
+      "isReplacement": "No",
+      "updatedAt": "2026-08-24T18:02:54.266Z",
+      "endDate": null,
+      "shiftType": "Day Shift",
+      "comments": "Company sent the equipment but we're using our laptop thanks to some set up made on the laptop.",
+      "idCreatedBy": null,
+      "languages": [
+        "English"
+      ],
+      "replacementNames": [],
+      "employmentType": "Full-time",
+      "trainingDuration": "2 Weeks",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 332000000
+      },
+      "employmentStatus": "Active",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "weeklyHours": "40 hours ",
+      "replacementName": "",
+      "startDate": "2026-07-27",
+      "equipmentCondition": null,
+      "equipmentProvided": "Yes"
+    },
+    "details": "[K12 School - Farah Joseph] 3 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday, 12h00PM - 08h30PM\"\n• Statut équipement : \"Non spécifié\" ➔ \"In Use\"",
+    "newState": {
+      "comments": "Company sent the equipment but we're using our laptop thanks to some set up made on the laptop.",
+      "companyName": "K12 School",
+      "workSchedule": "Monday - Friday, 12h00PM - 08h30PM",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 332000000
+      },
+      "equipmentCondition": null,
+      "employmentStatus": "Active",
+      "idCreatedBy": null,
+      "isActive": true,
+      "startDate": "2026-07-27",
+      "productionSchedule": "Monday - Friday, 12h00PM - 08h30PM",
+      "endDate": null,
+      "equipmentStatus": "In Use",
+      "weeklyHours": "40 hours ",
+      "equipmentProvided": "Yes",
+      "shiftType": "Day Shift",
+      "scheduleType": "Production",
+      "isReplacement": "No",
+      "employmentType": "Full-time",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "languages": [
+        "English"
+      ],
+      "clientAccount": "Magdala Jn Simon",
+      "trainingSchedule": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "agentName": "Farah Joseph",
+      "updatedAt": "2026-08-24T18:02:54.266Z",
+      "replacementName": "",
+      "remplacantName": ""
+    },
+    "isReverted": false,
+    "projectId": "an0z2h0WVNG9i85Gl3Bm",
+    "nom": "MIKE THOMPSON",
+    "date": "2026-08-24T22:28:42.460Z",
+    "action": "MODIFIER"
+  },
+  {
+    "id": "VQnMGGLRE8LhGUk4WG7l",
+    "isReverted": false,
+    "action": "EFFACER NOUVEL LIGNE",
+    "date": "2026-08-27T02:57:52.659Z",
+    "nom": "MIKE THOMPSON",
+    "details": "Suppression du projet [HP-One - N/A] (Compte : Patrick Joseph, Statut : Inactif, Horaire : Monday - Friday 09h00AM - 05h00PM)"
+  },
+  {
+    "id": "VcB7UcMImfo4FaTVwP71",
+    "projectId": "CMNwMtTD0FHCKHcfv99i",
+    "date": "2026-08-24T22:18:35.755Z",
+    "newState": {
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "idCreatedBy": null,
+      "shiftType": "Day Shift",
+      "productionSchedule": "Monday - Friday, 10:30 AM - 06:30 PM",
+      "replacementNames": [
+        "Rodney Allen Neutron Joseph"
+      ],
+      "languages": [
+        "English"
+      ],
+      "trainingDuration": "1 mois",
+      "equipmentCondition": null,
+      "replacementName": "Rodney Allen Neutron Joseph",
+      "scheduleType": "Production",
+      "trainingSchedule": "",
+      "isReplacement": "Yes",
+      "agentName": "Augustin Richardson",
+      "clientAccount": "Alain Icart",
+      "updatedAt": "2026-08-24T18:31:23.436Z",
+      "companyName": "Hp-One",
+      "isActive": true,
+      "remplacantName": "Rodney Allen Neutron Joseph",
+      "equipmentStatus": "In Use",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 984000000
+      },
+      "equipmentProvided": "Yes",
+      "comments": "nou t itilize ID initial agent lan.",
+      "employmentStatus": "Active",
+      "weeklyHours": "40 hours ",
+      "workSchedule": "Monday - Friday, 10:30 AM - 06:30 PM",
+      "startDate": "2024-08-19",
+      "employmentType": "Full-time",
+      "endDate": null
+    },
+    "action": "MODIFIER",
+    "details": "[Hp-One - Augustin Richardson] 3 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday, 10:30 AM - 06:30 PM\"\n• Commentaires : \"Non spécifié\" ➔ \"nou t itilize ID initial agent lan.\"",
+    "previousState": {
+      "comments": null,
+      "companyName": "Hp-One",
+      "workSchedule": "Monday - Friday, 10:30 AM - 06:30 PM",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 984000000
+      },
+      "equipmentCondition": null,
+      "employmentStatus": "Active",
+      "idCreatedBy": null,
+      "isActive": true,
+      "startDate": "2024-08-19",
+      "endDate": null,
+      "equipmentStatus": "In Use",
+      "weeklyHours": "40 hours ",
+      "equipmentProvided": "Yes",
+      "shiftType": "Day Shift",
+      "isReplacement": "Yes",
+      "employmentType": "Full-time",
+      "replacementNames": [
+        "Rodney Allen Neutron Joseph"
+      ],
+      "trainingDuration": "1 mois",
+      "languages": [
+        "English"
+      ],
+      "clientAccount": "Alain Icart",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "agentName": "Augustin Richardson",
+      "updatedAt": "2026-08-24T18:31:23.436Z",
+      "replacementName": "Rodney Allen Neutron Joseph",
+      "remplacantName": "Rodney Allen Neutron Joseph"
+    },
+    "nom": "MIKE THOMPSON",
+    "isReverted": false
+  },
+  {
+    "id": "X7eGyildfDfBOxOOf5BP",
+    "date": "2026-08-24T23:03:46.804Z",
+    "projectId": "whsWQZs3GrWSXsy4l1DP",
+    "action": "MODIFIER",
+    "newState": {
+      "trainingSchedule": "Monday - Friday 12h00PM - 09h00PM",
+      "startDate": "2026-01-26",
+      "idCreatedBy": null,
+      "equipmentCondition": null,
+      "scheduleType": "Production",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 673000000
+      },
+      "equipmentStatus": "In Use",
+      "productionSchedule": "Monday - Friday 12:00 PM - 9:00 PM",
+      "isReplacement": "Yes",
+      "equipmentProvided": "Yes",
+      "trainingDuration": "3 months",
+      "clientAccount": "Bataille Jean Thyvelt",
+      "replacementNames": [
+        "Steevenson Rudolph Jeudy"
+      ],
+      "companyName": "FirstSource",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "updatedAt": "2026-08-24T22:13:07.663Z",
+      "isActive": true,
+      "workSchedule": "Monday - Friday 12:00 PM - 9:00 PM",
+      "employmentStatus": "Active",
+      "replacementName": "Steevenson Rudolph Jeudy",
+      "employmentType": "Full-time",
+      "agentName": "Augustin Carlos",
+      "endDate": null,
+      "languages": [
+        "English"
+      ],
+      "comments": "we used the initial agent ID",
+      "weeklyHours": "40 Hours",
+      "shiftType": "Day Shift",
+      "remplacantName": "Steevenson Rudolph Jeudy"
+    },
+    "details": "[FirstSource - Augustin Carlos] 4 modifications :\n• Type d'horaire : \"Formation (Training)\" ➔ \"Production\"\n• Horaire de production : \"Monday to Friday, 12:00 PM - 9:00 PM\" ➔ \"Monday - Friday 12:00 PM - 9:00 PM\"\n• Horaire de formation : \"11h00PM - 08h00PM\" ➔ \"Monday - Friday 12h00PM - 09h00PM\"\n• Horaire de travail : \"11h00PM - 08h00PM\" ➔ \"Monday - Friday 12:00 PM - 9:00 PM\"",
+    "previousState": {
+      "equipmentStatus": "In Use",
+      "weeklyHours": "40 Hours",
+      "equipmentProvided": "Yes",
+      "updatedAt": "2026-08-24T22:13:07.663Z",
+      "trainingSchedule": "11h00PM - 08h00PM",
+      "agentName": "Augustin Carlos",
+      "comments": "we used the initial agent ID",
+      "endDate": null,
+      "clientAccount": "Bataille Jean Thyvelt",
+      "scheduleType": "Training",
+      "trainingDuration": "3 months",
+      "replacementNames": [
+        "Steevenson Rudolph Jeudy"
+      ],
+      "languages": [
+        "English"
+      ],
+      "isReplacement": "Yes",
+      "isActive": true,
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "replacementName": "Steevenson Rudolph Jeudy",
+      "startDate": "2026-01-26",
+      "companyName": "FirstSource",
+      "remplacantName": "Steevenson Rudolph Jeudy",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 673000000
+      },
+      "employmentStatus": "Active",
+      "productionSchedule": "Monday to Friday, 12:00 PM - 9:00 PM",
+      "idCreatedBy": null,
+      "equipmentCondition": null,
+      "workSchedule": "11h00PM - 08h00PM",
+      "employmentType": "Full-time"
+    },
+    "nom": "MIKE THOMPSON",
+    "isReverted": false
+  },
+  {
+    "id": "X8ruLShKva84xjndr2gf",
+    "projectId": "OUFI0VVttHKz4jQjINHg",
+    "newState": {
+      "replacementNames": [],
+      "agentName": "Roselye Handslande Louis",
+      "trainingDuration": "2 Weeks ",
+      "companyName": "Perdeceoed",
+      "equipmentStatus": null,
+      "isActive": true,
+      "updatedAt": "2026-08-24T22:58:40.959Z",
+      "scheduleType": "Production",
+      "shiftType": "Day Shift",
+      "trainingSchedule": "09h 30 - 06h30",
+      "equipmentProvided": "Yes",
+      "idCreatedBy": null,
+      "comments": "nou poko itilize, equipement company an, nou use Comet pou pran kntwol equipment an depi lotbo an. ajan an ap travay sou APP COMET lan.\n",
+      "endDate": null,
+      "languages": [
+        "English"
+      ],
+      "equipmentCondition": null,
+      "employmentType": "Full-time",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 238000000
+      },
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "startDate": "2026-06-08",
+      "replacementName": "",
+      "weeklyHours": "40 Hours",
+      "remplacantName": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "clientAccount": "Magdala Jn Simon",
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "isReplacement": "No",
+      "employmentStatus": "Active"
+    },
+    "details": "[Perdeceoed - Roselye Handslande Louis] 1 modification :\n• Horaire de formation : \"Non spécifié\" ➔ \"09h 30 - 06h30\"",
+    "date": "2026-08-25T16:42:28.072Z",
+    "nom": "MIKE THOMPSON",
+    "previousState": {
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 238000000
+      },
+      "companyName": "Perdeceoed",
+      "startDate": "2026-06-08",
+      "isActive": true,
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "equipmentStatus": null,
+      "idCreatedBy": null,
+      "comments": "nou poko itilize, equipement company an, nou use Comet pou pran kntwol equipment an depi lotbo an. ajan an ap travay sou APP COMET lan.\n",
+      "endDate": null,
+      "employmentStatus": "Active",
+      "trainingDuration": "2 Weeks ",
+      "agentName": "Roselye Handslande Louis",
+      "replacementNames": [],
+      "scheduleType": "Production",
+      "weeklyHours": "40 Hours",
+      "updatedAt": "2026-08-24T22:58:40.959Z",
+      "employmentType": "Full-time",
+      "replacementName": "",
+      "isReplacement": "No",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "shiftType": "Day Shift",
+      "remplacantName": "",
+      "trainingSchedule": "",
+      "clientAccount": "Magdala Jn Simon",
+      "equipmentCondition": null,
+      "equipmentProvided": "Yes",
+      "languages": [
+        "English"
+      ]
+    },
+    "isReverted": false,
+    "action": "MODIFIER"
+  },
+  {
+    "id": "Xpt7ozQRSetBYKouWiAl",
+    "details": "[HP-One - N/A] 2 modifications :\n• Statut d'emploi : \"Active\" ➔ \"Terminated\"\n• Statut d'activité : \"Actif\" ➔ \"Inactif\"",
+    "date": "2026-09-14T06:02:07.665Z",
+    "projectId": "YFaZ5Li9d9mZzI2hUcjc",
+    "newState": {
+      "isActive": false,
+      "endDate": "",
+      "clientAccount": "Magdala Jn Simon",
+      "replacementNames": [],
+      "remplacantName": "",
+      "trainingDuration": "1 Week",
+      "idCreatedBy": "",
+      "isReplacement": "No",
+      "equipmentCondition": "N/A",
+      "comments": "08/28/26 : nou use old equipment fr ti project // ",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "companyName": "HP-One",
+      "startDate": "2026-09-08",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "createdAt": "2026-08-28T22:03:29.016Z",
+      "equipmentStatus": "In Use",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "employmentType": "Full-time",
+      "languages": [],
+      "equipmentProvided": "Yes",
+      "shiftType": "Day Shift",
+      "updatedAt": "2026-09-08T15:42:23.922Z",
+      "employmentStatus": "Terminated",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "scheduleType": "Training",
+      "weeklyHours": "40 Hours",
+      "agentName": "N/A",
+      "replacementName": ""
+    },
+    "action": "MODIFIER",
+    "isReverted": false,
+    "previousState": {
+      "companyName": "HP-One",
+      "languages": [],
+      "remplacantName": "",
+      "isActive": true,
+      "replacementNames": [],
+      "trainingDuration": "1 Week",
+      "endDate": "",
+      "shiftType": "Day Shift",
+      "equipmentProvided": "Yes",
+      "updatedAt": "2026-09-08T15:42:23.922Z",
+      "employmentType": "Full-time",
+      "replacementName": "",
+      "comments": "08/28/26 : nou use old equipment fr ti project // ",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "agentName": "N/A",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "idCreatedBy": "",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "equipmentCondition": "N/A",
+      "weeklyHours": "40 Hours",
+      "startDate": "2026-09-08",
+      "scheduleType": "Training",
+      "clientAccount": "Magdala Jn Simon",
+      "equipmentStatus": "In Use",
+      "createdAt": "2026-08-28T22:03:29.016Z",
+      "employmentStatus": "Active",
+      "isReplacement": "No"
+    },
+    "nom": "MIKE THOMPSON"
+  },
+  {
+    "id": "XtvtpWGFXlHWtYG65M0D",
+    "nom": "MIKE THOMPSON",
+    "isReverted": false,
+    "action": "AJOUTER NOUVEL LIGNE",
+    "details": "Création du projet [Robert Half - Nojer Rony Victor] :\n• Compte client : Francois Jean Patrick\n• Horaire : Monday - Friday 09h00 - 05h00PM (35 Hours)\n• Jours de repos : Saturday, Sunday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : 2 Weeks\n• Équipement : Yes (Statut : N/A)\n• Langues : English, French",
+    "date": "2026-08-24T22:58:03.310Z"
+  },
+  {
+    "id": "Y0AVWgV7jr9rstbdtId8",
+    "role": "Super Admin",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788961346,
+      "nanoseconds": 672000000
+    },
+    "nom": "MIKE THOMPSON",
+    "nameUser": "MIKE THOMPSON",
+    "action": "Connexion aux Paramètres",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "date": "2026-09-09T13:42:25.386Z",
+    "user": "MIKE THOMPSON"
+  },
+  {
+    "id": "YAOpcENZcQ9hDIjttxXc",
+    "action": "Connexion aux Paramètres",
+    "nom": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787676165,
+      "nanoseconds": 649000000
+    },
+    "user": "MIKE THOMPSON",
+    "date": "2026-08-25T16:42:45.489Z",
+    "nameUser": "MIKE THOMPSON",
+    "role": "Super Admin",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)"
+  },
+  {
+    "id": "YT2dk80SVhJRZDe03QWu",
+    "date": "2026-08-26T14:43:31.966Z",
+    "user": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787755413,
+      "nanoseconds": 311000000
+    },
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "action": "Connexion aux Paramètres",
+    "nom": "MIKE THOMPSON",
+    "role": "Super Admin",
+    "nameUser": "MIKE THOMPSON"
+  },
+  {
+    "id": "asqq5qyNGEf55BYv2Ww0",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "user": "MIKE THOMPSON",
+    "date": "2026-09-14T06:11:05.707Z",
+    "nameUser": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1789366265,
+      "nanoseconds": 685000000
+    },
+    "action": "Connexion aux Paramètres",
+    "nom": "MIKE THOMPSON",
+    "role": "Super Admin"
+  },
+  {
+    "id": "b6T4A2Ih1hZ8oO8VdsTR",
+    "previousState": {
+      "trainingSchedule": "Tuesday – Saturday 11h:00 AM – 08h:00 PM",
+      "startDate": "2026-09-03",
+      "idCreatedBy": "",
+      "equipmentCondition": "N/A",
+      "scheduleType": "Training",
+      "createdAt": "2026-08-24T18:17:49.123Z",
+      "equipmentStatus": "N/A",
+      "productionSchedule": "Monday - Friday 09h00AM - 05h00PM",
+      "isReplacement": "No",
+      "equipmentProvided": "No",
+      "trainingDuration": "2 Week",
+      "clientAccount": "Magdala Jn Simon",
+      "replacementNames": [],
+      "companyName": "Teleperformance",
+      "dayOff": [
+        "Monday",
+        "Sunday"
+      ],
+      "updatedAt": "2026-08-24T22:34:16.775Z",
+      "isActive": false,
+      "workSchedule": "Tuesday – Saturday 11h:00 AM – 08h:00 PM",
+      "employmentStatus": "Upcoming",
+      "replacementName": "",
+      "employmentType": "Full-time",
+      "agentName": "Audrey Jade Montesimas",
+      "endDate": "",
+      "languages": [
+        "English"
+      ],
+      "comments": "system check start on, sep 3rd and sep 4th 2026 / ",
+      "weeklyHours": "40 Hours",
+      "shiftType": "Day Shift",
+      "remplacantName": ""
+    },
+    "date": "2026-09-04T02:28:08.965Z",
+    "details": "[Teleperformance - Sarah Eliacin] 3 modifications :\n• Nom de l'agent : \"Audrey Jade Montesimas\" ➔ \"Sarah Eliacin\"\n• Statut d'emploi : \"Upcoming\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "projectId": "yEBfsQrxTlXQJCua9dj5",
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "dayOff": [
+        "Monday",
+        "Sunday"
+      ],
+      "idCreatedBy": "",
+      "shiftType": "Day Shift",
+      "productionSchedule": "Monday - Friday 09h00AM - 05h00PM",
+      "replacementNames": [],
+      "languages": [
+        "English"
+      ],
+      "trainingDuration": "2 Week",
+      "equipmentCondition": "N/A",
+      "replacementName": "",
+      "isReplacement": "No",
+      "scheduleType": "Training",
+      "trainingSchedule": "Tuesday – Saturday 11h:00 AM – 08h:00 PM",
+      "agentName": "Sarah Eliacin",
+      "clientAccount": "Magdala Jn Simon",
+      "updatedAt": "2026-08-24T22:34:16.775Z",
+      "companyName": "Teleperformance",
+      "isActive": true,
+      "remplacantName": "",
+      "equipmentStatus": "N/A",
+      "createdAt": "2026-08-24T18:17:49.123Z",
+      "equipmentProvided": "No",
+      "comments": "system check start on, sep 3rd and sep 4th 2026 / ",
+      "employmentStatus": "Active",
+      "weeklyHours": "40 Hours",
+      "workSchedule": "Tuesday – Saturday 11h:00 AM – 08h:00 PM",
+      "startDate": "2026-09-03",
+      "employmentType": "Full-time",
+      "endDate": ""
+    },
+    "isReverted": false
+  },
+  {
+    "id": "bA1s70s6zIfU6qjiX3ic",
+    "details": "Création du projet [HP-One  - N/A] :\n• Compte client : Trisha Vilmont\n• Horaire : Monday - Friday 09h00 - 05h00PM (40 Hours)\n• Jours de repos : Sunday, Saturday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : 2 Weeks\n• Équipement : Yes (Statut : In Use)\n• Langues : English",
+    "nom": "MIKE THOMPSON",
+    "isReverted": false,
+    "action": "AJOUTER NOUVEL LIGNE",
+    "date": "2026-08-28T22:01:53.348Z"
+  },
+  {
+    "id": "c9jVrsFdyaSqVUOY0hTV",
+    "previousState": {
+      "dayOff": [
+        "Tuesday",
+        "Sunday"
+      ],
+      "shiftType": "Day Shift",
+      "idCreatedBy": null,
+      "productionSchedule": "Monday, Wednesday, Thursday, Friday and Saturday, 9:00 AM - 5:30 PM",
+      "replacementNames": [],
+      "languages": [],
+      "trainingDuration": null,
+      "equipmentCondition": null,
+      "replacementName": "",
+      "trainingSchedule": "8am",
+      "scheduleType": "Production",
+      "isReplacement": "No",
+      "agentName": "Alide Saiphka Delva",
+      "clientAccount": "Trisha Vilmont",
+      "updatedAt": "2026-08-24T18:52:37.271Z",
+      "companyName": "Robert Half",
+      "isActive": false,
+      "remplacantName": "",
+      "equipmentStatus": null,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 145000000
+      },
+      "equipmentProvided": null,
+      "comments": null,
+      "employmentStatus": "Production",
+      "weeklyHours": "40",
+      "workSchedule": "Monday, Wednesday, Thursday, Friday and Saturday, 9:00 AM - 5:30 PM",
+      "startDate": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1757289600,
+        "nanoseconds": 0
+      },
+      "employmentType": "Full-time",
+      "endDate": null
+    },
+    "action": "MODIFIER",
+    "details": "[Robert Half - Alide Saiphka Delva] 5 modifications :\n• Heures par semaine : \"40\" ➔ \"40 Hours\"\n• Durée de formation : \"Non spécifié\" ➔ \"2 Weeks\"\n• Commentaires : \"Non spécifié\" ➔ \"equipment projec sa, knn ap bay prob nan five9 lan when internet donw, yo t voye yn 2eme equipements men nou pat antre avel /\"\n• Équipement fourni : \"Non spécifié\" ➔ \"Yes\"\n• Statut équipement : \"Non spécifié\" ➔ \"In Use\"",
+    "newState": {
+      "updatedAt": "2026-08-24T18:52:37.271Z",
+      "trainingDuration": "2 Weeks",
+      "comments": "equipment projec sa, knn ap bay prob nan five9 lan when internet donw, yo t voye yn 2eme equipements men nou pat antre avel / ",
+      "replacementNames": [],
+      "replacementName": "",
+      "remplacantName": "",
+      "idCreatedBy": null,
+      "equipmentProvided": "Yes",
+      "agentName": "Alide Saiphka Delva",
+      "equipmentCondition": null,
+      "workSchedule": "Monday, Wednesday, Thursday, Friday and Saturday, 9:00 AM - 5:30 PM",
+      "companyName": "Robert Half",
+      "languages": [],
+      "isActive": false,
+      "productionSchedule": "Monday, Wednesday, Thursday, Friday and Saturday, 9:00 AM - 5:30 PM",
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Tuesday",
+        "Sunday"
+      ],
+      "trainingSchedule": "8am",
+      "employmentType": "Full-time",
+      "startDate": "2025-09-08",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 145000000
+      },
+      "equipmentStatus": "In Use",
+      "endDate": null,
+      "clientAccount": "Trisha Vilmont",
+      "weeklyHours": "40 Hours",
+      "employmentStatus": "Production",
+      "scheduleType": "Production",
+      "isReplacement": "No"
+    },
+    "isReverted": false,
+    "projectId": "SmzCdHqIXFCoE5uipRxZ",
+    "date": "2026-08-24T22:31:25.184Z",
+    "nom": "MIKE THOMPSON"
+  },
+  {
+    "id": "cJZxtrezl1MprIVlHccC",
+    "action": "MODIFIER",
+    "date": "2026-08-30T16:10:12.804Z",
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "idCreatedBy": "",
+      "productionSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "updatedAt": "2026-08-24T22:59:41.726Z",
+      "trainingSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "equipmentCondition": "N/A",
+      "agentName": "Gustave Samuel",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "employmentType": "Full-time",
+      "equipmentProvided": "No",
+      "workSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "remplacantName": "",
+      "equipmentStatus": "N/A",
+      "shiftType": "Day Shift",
+      "replacementNames": [],
+      "companyName": "Struction / Maximus",
+      "trainingDuration": "2 Weeks",
+      "clientAccount": "Patrick Joseph",
+      "employmentStatus": "Upcoming",
+      "endDate": "",
+      "scheduleType": "Training",
+      "startDate": "2026-08-31",
+      "isActive": false,
+      "isReplacement": "No",
+      "createdAt": "2026-08-24T18:01:24.898Z",
+      "weeklyHours": "40 Hours",
+      "replacementName": "",
+      "comments": "orientation an start on 26 Aout / nou use ID ak foto agent an / 2 weeks training and  3 weeks nesting / "
+    },
+    "previousState": {
+      "idCreatedBy": "",
+      "equipmentProvided": "No",
+      "trainingSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "workSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "isActive": false,
+      "employmentType": "Full-time",
+      "trainingDuration": "2 Weeks",
+      "productionSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "replacementNames": [],
+      "startDate": "2026-08-31",
+      "equipmentStatus": "N/A",
+      "remplacantName": "",
+      "endDate": "",
+      "equipmentCondition": "N/A",
+      "companyName": "Structure",
+      "createdAt": "2026-08-24T18:01:24.898Z",
+      "comments": "orientation an start on 26 Aout / nou use ID ak foto agent an / 2 weeks training and  3 weeks nesting / ",
+      "clientAccount": "Patrick Joseph",
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "scheduleType": "Training",
+      "isReplacement": "No",
+      "shiftType": "Day Shift",
+      "employmentStatus": "Upcoming",
+      "weeklyHours": "40 Hours",
+      "updatedAt": "2026-08-24T22:59:41.726Z",
+      "replacementName": "",
+      "agentName": "Gustave Samuel",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ]
+    },
+    "details": "[Struction / Maximus - Gustave Samuel] 1 modification :\n• Nom de l'entreprise : \"Structure\" ➔ \"Struction / Maximus\"",
+    "projectId": "FG0Kr6BIMrsgrHIO1OFe",
+    "isReverted": false
+  },
+  {
+    "id": "dAN2H6sC9ZHRdkU0C9bl",
+    "date": "2026-09-08T15:42:24.219Z",
+    "previousState": {
+      "shiftType": "Day Shift",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "comments": "08/28/26 : nou use old equipment fr ti project // ",
+      "employmentType": "Full-time",
+      "languages": [],
+      "isReplacement": "No",
+      "agentName": "N/A",
+      "scheduleType": "Training",
+      "equipmentCondition": "N/A",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "equipmentStatus": "In Use",
+      "isActive": false,
+      "weeklyHours": "40 Hours",
+      "clientAccount": "Magdala Jn Simon",
+      "remplacantName": "",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "updatedAt": "2026-08-28T22:03:29.016Z",
+      "replacementNames": [],
+      "trainingDuration": "1 Week",
+      "employmentStatus": "Upcoming",
+      "idCreatedBy": "",
+      "companyName": "HP-One",
+      "endDate": "",
+      "equipmentProvided": "Yes",
+      "createdAt": "2026-08-28T22:03:29.016Z",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "replacementName": "",
+      "startDate": "2026-09-08"
+    },
+    "details": "[HP-One - N/A] 2 modifications :\n• Statut d'emploi : \"Upcoming\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "action": "MODIFIER",
+    "newState": {
+      "endDate": "",
+      "updatedAt": "2026-08-28T22:03:29.016Z",
+      "replacementNames": [],
+      "trainingDuration": "1 Week",
+      "scheduleType": "Training",
+      "agentName": "N/A",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "equipmentProvided": "Yes",
+      "languages": [],
+      "equipmentCondition": "N/A",
+      "weeklyHours": "40 Hours",
+      "shiftType": "Day Shift",
+      "productionSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "trainingSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "replacementName": "",
+      "isActive": true,
+      "idCreatedBy": "",
+      "startDate": "2026-09-08",
+      "workSchedule": "Monday - Friday 09h00 - 05h00PM",
+      "isReplacement": "No",
+      "employmentType": "Full-time",
+      "createdAt": "2026-08-28T22:03:29.016Z",
+      "clientAccount": "Magdala Jn Simon",
+      "comments": "08/28/26 : nou use old equipment fr ti project // ",
+      "employmentStatus": "Active",
+      "remplacantName": "",
+      "companyName": "HP-One",
+      "equipmentStatus": "In Use"
+    },
+    "isReverted": false,
+    "projectId": "YFaZ5Li9d9mZzI2hUcjc",
+    "nom": "MIKE THOMPSON"
+  },
+  {
+    "id": "dUXqfc4OjFNRtjAMraI1",
+    "user": "Ziggy",
+    "details": "Connexion au panneau de configuration des paramètres par Ziggy (Admin)",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788961393,
+      "nanoseconds": 872000000
+    },
+    "date": "2026-09-09T13:43:12.744Z",
+    "nameUser": "Ziggy",
+    "nom": "Ziggy",
+    "action": "Connexion aux Paramètres",
+    "role": "Admin"
+  },
+  {
+    "id": "f8raX4VG9ECeBeoamI90",
+    "isReverted": false,
+    "details": "[RemX Husqvarna - Peterson Michel] 2 modifications :\n• Statut d'emploi : \"Inactive\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "endDate": "",
+      "updatedAt": "2026-09-08T17:32:49.435Z",
+      "replacementNames": [],
+      "trainingDuration": "1 Month",
+      "scheduleType": "Production",
+      "agentName": "Peterson Michel",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "equipmentProvided": "Yes",
+      "languages": [
+        "English"
+      ],
+      "equipmentCondition": null,
+      "weeklyHours": "40 Hours ",
+      "shiftType": "Day Shift",
+      "productionSchedule": "Monday - Friday, 8:00 AM - 5:30 PM",
+      "trainingSchedule": "",
+      "replacementName": "",
+      "isActive": true,
+      "idCreatedBy": null,
+      "startDate": "2025-02-24",
+      "workSchedule": "Monday - Friday, 8:00 AM - 5:30 PM",
+      "isReplacement": "No",
+      "employmentType": "Full-time",
+      "createdAt": "2026-08-10T16:12:45.090Z",
+      "clientAccount": "Michel Aupont",
+      "comments": null,
+      "employmentStatus": "Active",
+      "remplacantName": "",
+      "companyName": "RemX Husqvarna",
+      "equipmentStatus": "In Use"
+    },
+    "projectId": "lQr9K3lwkLGUzlVEgINj",
+    "previousState": {
+      "languages": [
+        "English"
+      ],
+      "companyName": "RemX Husqvarna",
+      "equipmentStatus": "In Use",
+      "employmentStatus": "Inactive",
+      "endDate": "",
+      "shiftType": "Day Shift",
+      "scheduleType": "Production",
+      "clientAccount": "Michel Aupont",
+      "idCreatedBy": null,
+      "updatedAt": "2026-09-08T17:32:49.435Z",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "agentName": "Peterson Michel",
+      "isReplacement": "No",
+      "remplacantName": "",
+      "weeklyHours": "40 Hours ",
+      "equipmentCondition": null,
+      "workSchedule": "Monday - Friday, 8:00 AM - 5:30 PM",
+      "replacementName": "",
+      "productionSchedule": "Monday - Friday, 8:00 AM - 5:30 PM",
+      "trainingSchedule": "",
+      "equipmentProvided": "Yes",
+      "comments": null,
+      "startDate": "2025-02-24",
+      "trainingDuration": "1 Month",
+      "replacementNames": [],
+      "employmentType": "Full-time",
+      "createdAt": "2026-08-10T16:12:45.090Z",
+      "isActive": false
+    },
+    "date": "2026-09-08T17:33:18.526Z"
+  },
+  {
+    "id": "fQ16sHnZTgCiRjIW4sUB",
+    "details": "[Victoria Secret - Joachim roody] 4 modifications :\n• Type d'horaire : \"Production\" ➔ \"Formation (Training)\"\n• Horaire de travail : \"Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM\" ➔ \"Monday - Friday 11h30AM - 07h30PM\"\n• Heures par semaine : \"40 h\" ➔ \"40 Hours\"\n• Commentaires : \"orientation : 20 Aout/ 4 semaines training from 24 Aout - 18 septembre\" ➔ \"orientation : 20 Aout/ 4 semaines training from 24 Aout - 18 septembre /i9 lan t fet on site , c t username lan ki t fel and for ping ID set up, c t avec ID user an t fel pase tou.\"",
+    "date": "2026-08-24T22:48:15.647Z",
+    "action": "MODIFIER",
+    "isReverted": false,
+    "projectId": "uxxxJwWHcj4rccFLKmxw",
+    "nom": "MIKE THOMPSON",
+    "previousState": {
+      "equipmentProvided": "No",
+      "weeklyHours": "40 h",
+      "clientAccount": "Alain Icart",
+      "isActive": true,
+      "endDate": "",
+      "employmentType": "Full-time",
+      "isReplacement": "No",
+      "scheduleType": "Production",
+      "employmentStatus": "Active",
+      "remplacantName": "",
+      "comments": "orientation : 20 Aout/ 4 semaines training from 24 Aout - 18 septembre ",
+      "productionSchedule": "Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM",
+      "startDate": "2026-08-24",
+      "equipmentCondition": "N/A",
+      "createdAt": "2026-08-19T20:53:22.690Z",
+      "equipmentStatus": "N/A",
+      "languages": [
+        "English"
+      ],
+      "workSchedule": "Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM",
+      "companyName": "Victoria Secret",
+      "shiftType": "Day Shift",
+      "trainingSchedule": "Monday - Friday 11h30AM - 07h30PM",
+      "trainingDuration": "2 Weeks",
+      "updatedAt": "2026-08-24T22:43:37.334Z",
+      "replacementNames": [],
+      "dayOff": [
+        "Sunday",
+        "Thursday"
+      ],
+      "idCreatedBy": "",
+      "agentName": "Joachim roody",
+      "replacementName": ""
+    },
+    "newState": {
+      "companyName": "Victoria Secret",
+      "remplacantName": "",
+      "shiftType": "Day Shift",
+      "employmentStatus": "Active",
+      "languages": [
+        "English"
+      ],
+      "agentName": "Joachim roody",
+      "employmentType": "Full-time",
+      "equipmentStatus": "N/A",
+      "scheduleType": "Training",
+      "updatedAt": "2026-08-24T22:43:37.334Z",
+      "idCreatedBy": "",
+      "equipmentCondition": "N/A",
+      "isReplacement": "No",
+      "dayOff": [
+        "Sunday",
+        "Thursday"
+      ],
+      "clientAccount": "Alain Icart",
+      "productionSchedule": "Monday - Tuesday - Wednesday - Friday - Saturday 12h30PM - 10h30PM",
+      "weeklyHours": "40 Hours",
+      "endDate": "",
+      "isActive": true,
+      "trainingSchedule": "Monday - Friday 11h30AM - 07h30PM",
+      "workSchedule": "Monday - Friday 11h30AM - 07h30PM",
+      "createdAt": "2026-08-19T20:53:22.690Z",
+      "replacementName": "",
+      "equipmentProvided": "No",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "startDate": "2026-08-24",
+      "comments": "orientation : 20 Aout/ 4 semaines training from 24 Aout - 18 septembre /i9 lan t fet on site , c t username lan ki t fel and for ping ID set up, c t avec ID user an t fel pase tou."
+    }
+  },
+  {
+    "id": "gMva4dass1uutecxk3is",
+    "previousState": {
+      "updatedAt": "2026-08-25T16:44:43.284Z",
+      "remplacantName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "agentName": "Mona Simprevil",
+      "employmentStatus": "Terminated",
+      "languages": [
+        "English"
+      ],
+      "weeklyHours": "40 Hours",
+      "employmentType": "Full-time",
+      "equipmentProvided": "No",
+      "shiftType": "Day Shift",
+      "equipmentStatus": "N/A",
+      "scheduleType": "Production",
+      "productionSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "isActive": false,
+      "idCreatedBy": "",
+      "startDate": "2025-12-04",
+      "equipmentCondition": "N/A",
+      "trainingSchedule": "",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 287000000
+      },
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "trainingDuration": "1 Week",
+      "endDate": "",
+      "replacementNames": [
+        "Phabiola Pierre",
+        "Afeni Dambreville Michelle"
+      ],
+      "comments": "",
+      "workSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "isReplacement": "Yes",
+      "replacementName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "clientAccount": "Magdala Jn Simon",
+      "companyName": "Helmates"
+    },
+    "date": "2026-08-26T13:42:31.090Z",
+    "projectId": "8WuClTbyYMLuI5j8qQE3",
+    "newState": {
+      "replacementName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "equipmentProvided": "No",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 287000000
+      },
+      "isReplacement": "Yes",
+      "companyName": "Helmates",
+      "scheduleType": "Production",
+      "startDate": "2025-12-04",
+      "isActive": true,
+      "employmentType": "Full-time",
+      "trainingDuration": "1 Week",
+      "clientAccount": "Magdala Jn Simon",
+      "replacementNames": [
+        "Phabiola Pierre",
+        "Afeni Dambreville Michelle"
+      ],
+      "trainingSchedule": "",
+      "idCreatedBy": "",
+      "remplacantName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "comments": "",
+      "equipmentStatus": "N/A",
+      "workSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "agentName": "Mona Simprevil",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "endDate": "",
+      "weeklyHours": "40 Hours",
+      "updatedAt": "2026-08-25T16:44:43.284Z",
+      "productionSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "employmentStatus": "Active",
+      "shiftType": "Day Shift",
+      "equipmentCondition": "N/A",
+      "languages": [
+        "English"
+      ]
+    },
+    "isReverted": false,
+    "nom": "MIKE THOMPSON",
+    "action": "MODIFIER",
+    "details": "[Helmates - Mona Simprevil] 2 modifications :\n• Statut d'emploi : \"Terminated\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\""
+  },
+  {
+    "id": "gOabRdurNDhyi3yK8WmA",
+    "nom": "MIKE THOMPSON",
+    "isReverted": false,
+    "details": "Création du projet [HP-One - N/A] :\n• Compte client : Magdala Jn Simon\n• Horaire : Monday - Friday 09h00 - 05h00PM (40 Hours)\n• Jours de repos : Saturday, Sunday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : 1 Week\n• Équipement : Yes (Statut : In Use)\n• Langues : Aucun",
+    "action": "AJOUTER NOUVEL LIGNE",
+    "date": "2026-08-28T22:03:30.233Z"
+  },
+  {
+    "id": "hEA0IDiX2v5iJIXzlg9Y",
+    "projectId": "8WuClTbyYMLuI5j8qQE3",
+    "date": "2026-08-24T22:17:07.947Z",
+    "details": "[Helmates - Mona Simprevil] 4 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday, 10:00 AM - 06:30 PM\"\n• Horaire de travail : \"Monday to Friday, 10:00 AM - 06:30 PM\" ➔ \"Monday - Friday, 10:00 AM - 06:30 PM\"\n• Heures par semaine : \"40\" ➔ \"40 Hours\"",
+    "newState": {
+      "replacementName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "equipmentProvided": "No",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 287000000
+      },
+      "isReplacement": "Yes",
+      "companyName": "Helmates",
+      "scheduleType": "Production",
+      "isActive": true,
+      "employmentType": "Full-time",
+      "startDate": "2025-12-04",
+      "trainingDuration": "1 Week",
+      "clientAccount": "Magdala Jn Simon",
+      "replacementNames": [
+        "Phabiola Pierre",
+        "Afeni Dambreville Michelle"
+      ],
+      "trainingSchedule": "",
+      "idCreatedBy": "",
+      "remplacantName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "comments": "",
+      "equipmentStatus": "N/A",
+      "workSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "agentName": "Mona Simprevil",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "endDate": "",
+      "weeklyHours": "40 Hours",
+      "updatedAt": "2026-08-24T14:05:31.299Z",
+      "productionSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "employmentStatus": "Active",
+      "shiftType": "Day Shift",
+      "equipmentCondition": "N/A",
+      "languages": [
+        "English"
+      ]
+    },
+    "action": "MODIFIER",
+    "previousState": {
+      "idCreatedBy": "",
+      "equipmentCondition": "N/A",
+      "shiftType": "Day Shift",
+      "equipmentProvided": "No",
+      "replacementNames": [
+        "Phabiola Pierre",
+        "Afeni Dambreville Michelle"
+      ],
+      "languages": [
+        "English"
+      ],
+      "trainingDuration": "1 Week",
+      "equipmentStatus": "N/A",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "agentName": "Mona Simprevil",
+      "workSchedule": "Monday to Friday, 10:00 AM - 06:30 PM",
+      "companyName": "Helmates",
+      "updatedAt": "2026-08-24T14:05:31.299Z",
+      "employmentType": "Full-time",
+      "clientAccount": "Magdala Jn Simon",
+      "replacementName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "isActive": true,
+      "endDate": "",
+      "isReplacement": "Yes",
+      "employmentStatus": "Active",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 287000000
+      },
+      "remplacantName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "weeklyHours": "40",
+      "comments": "",
+      "startDate": "2025-12-04"
+    },
+    "nom": "MIKE THOMPSON",
+    "isReverted": false
+  },
+  {
+    "id": "hPvbxYOsPsw6amTj2NhX",
+    "projectId": "XsYQDBvmBeQ1gD9FHE03",
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "updatedAt": "2026-08-24T14:09:39.892Z",
+      "comments": null,
+      "companyName": "Hp-One",
+      "agentName": "Rodenson Exilus",
+      "scheduleType": "Production",
+      "languages": [
+        "English"
+      ],
+      "isActive": false,
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "equipmentStatus": "In Use",
+      "idCreatedBy": null,
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "employmentStatus": "Production",
+      "equipmentCondition": null,
+      "startDate": "2025-01-27",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 935000000
+      },
+      "endDate": null,
+      "weeklyHours": "40 hours",
+      "remplacantName": "",
+      "isReplacement": "No",
+      "replacementName": "",
+      "clientAccount": "Jean Choisil Duckens",
+      "employmentType": "Full-time",
+      "trainingSchedule": "",
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "equipmentProvided": "Yes"
+    },
+    "action": "MODIFIER",
+    "previousState": {
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "replacementName": "",
+      "equipmentProvided": "Yes",
+      "trainingDuration": "2 Weeks",
+      "replacementNames": [],
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "employmentType": "Full-time",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 935000000
+      },
+      "remplacantName": "",
+      "weeklyHours": "40 hours",
+      "startDate": "2025-01-27",
+      "endDate": null,
+      "equipmentStatus": "In Use",
+      "shiftType": "Day Shift",
+      "idCreatedBy": null,
+      "languages": [
+        "English"
+      ],
+      "isActive": true,
+      "equipmentCondition": null,
+      "agentName": "Rodenson Exilus",
+      "employmentStatus": "Production",
+      "isReplacement": "No",
+      "companyName": "Hp-One",
+      "clientAccount": "Jean Choisil Duckens",
+      "comments": null,
+      "updatedAt": "2026-08-24T14:09:39.892Z"
+    },
+    "date": "2026-08-24T22:25:20.354Z",
+    "details": "[Hp-One - Rodenson Exilus] 3 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday, 9:00 AM - 5:30 PM\"\n• Statut d'activité : \"Actif\" ➔ \"Inactif\"",
+    "isReverted": false
+  },
+  {
+    "id": "hfsFZPIS38JqPNXW9Jqh",
+    "date": "2026-09-04T02:33:08.171Z",
+    "user": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788489186,
+      "nanoseconds": 797000000
+    },
+    "action": "Connexion aux Paramètres",
+    "nameUser": "MIKE THOMPSON",
+    "nom": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "role": "Super Admin"
+  },
+  {
+    "id": "izYist5ssJwQmK8Ul7I0",
+    "action": "MODIFIER",
+    "previousState": {
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "replacementName": "",
+      "equipmentProvided": "Yes",
+      "trainingDuration": "2 Weeks",
+      "replacementNames": [],
+      "employmentType": "Full-time",
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "trainingSchedule": "",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 935000000
+      },
+      "remplacantName": "",
+      "weeklyHours": "40 hours",
+      "startDate": "2025-01-27",
+      "endDate": null,
+      "equipmentStatus": "In Use",
+      "scheduleType": "Production",
+      "shiftType": "Day Shift",
+      "idCreatedBy": null,
+      "languages": [
+        "English"
+      ],
+      "isActive": false,
+      "equipmentCondition": null,
+      "agentName": "Rodenson Exilus",
+      "isReplacement": "No",
+      "employmentStatus": "Production",
+      "companyName": "Hp-One",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "clientAccount": "Jean Choisil Duckens",
+      "comments": null,
+      "updatedAt": "2026-08-24T22:25:19.047Z"
+    },
+    "date": "2026-08-24T22:25:51.399Z",
+    "isReverted": false,
+    "newState": {
+      "updatedAt": "2026-08-24T22:25:19.047Z",
+      "employmentType": "Full-time",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "comments": null,
+      "equipmentCondition": null,
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "weeklyHours": "40 hours",
+      "agentName": "Rodenson Exilus",
+      "equipmentStatus": "In Use",
+      "employmentStatus": "Production",
+      "languages": [
+        "English"
+      ],
+      "isActive": false,
+      "remplacantName": "",
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "startDate": "2025-01-27",
+      "scheduleType": "Production",
+      "companyName": "Hp-One",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 935000000
+      },
+      "endDate": null,
+      "trainingDuration": "2 Weeks",
+      "replacementNames": [],
+      "replacementName": "",
+      "isReplacement": "No",
+      "trainingSchedule": "",
+      "equipmentProvided": "Yes",
+      "idCreatedBy": null,
+      "clientAccount": "Jean Choisil Duckens"
+    },
+    "nom": "MIKE THOMPSON",
+    "projectId": "XsYQDBvmBeQ1gD9FHE03",
+    "details": "[Hp-One - Rodenson Exilus] Mise à jour enregistrée (aucun champ modifié)."
+  },
+  {
+    "id": "kMZWrwiVwCXkXge64cJG",
+    "details": "Connexion au panneau de configuration des paramètres par Ziggy (Admin)",
+    "role": "Admin",
+    "nom": "Ziggy",
+    "nameUser": "Ziggy",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787755818,
+      "nanoseconds": 759000000
+    },
+    "action": "Connexion aux Paramètres",
+    "date": "2026-08-26T14:50:18.794Z",
+    "user": "Ziggy"
+  },
+  {
+    "id": "kmYHud0CEqlIuvq0uH1x",
+    "nom": "MIKE THOMPSON",
+    "details": "[Structure - Gustave Samuel] 3 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Formation (Training)\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday 09h00 AM - 6h00PM\"\n• Horaire de formation : \"Non spécifié\" ➔ \"Monday - Friday 09h00 AM - 6h00PM\"",
+    "newState": {
+      "employmentType": "Full-time",
+      "updatedAt": "2026-08-24T18:01:24.898Z",
+      "productionSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "comments": "orientation an start on 26 Aout / nou use ID ak foto agent an / 2 weeks training and  3 weeks nesting / ",
+      "workSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "equipmentCondition": "N/A",
+      "weeklyHours": "40 Hours",
+      "agentName": "Gustave Samuel",
+      "equipmentStatus": "N/A",
+      "employmentStatus": "Upcoming",
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "isActive": false,
+      "remplacantName": "",
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "startDate": "2026-08-31",
+      "scheduleType": "Training",
+      "companyName": "Structure",
+      "createdAt": "2026-08-24T18:01:24.898Z",
+      "endDate": "",
+      "trainingDuration": "2 Weeks",
+      "replacementNames": [],
+      "replacementName": "",
+      "isReplacement": "No",
+      "trainingSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "equipmentProvided": "No",
+      "idCreatedBy": "",
+      "clientAccount": "Patrick Joseph"
+    },
+    "projectId": "FG0Kr6BIMrsgrHIO1OFe",
+    "previousState": {
+      "replacementName": "",
+      "weeklyHours": "40 Hours",
+      "employmentType": "Full-time",
+      "endDate": "",
+      "comments": "orientation an start on 26 Aout / nou use ID ak foto agent an / 2 weeks training and  3 weeks nesting / ",
+      "createdAt": "2026-08-24T18:01:24.898Z",
+      "startDate": "2026-08-31",
+      "isActive": false,
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "employmentStatus": "Upcoming",
+      "remplacantName": "",
+      "trainingDuration": "2 Weeks",
+      "workSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "equipmentStatus": "N/A",
+      "replacementNames": [],
+      "equipmentCondition": "N/A",
+      "isReplacement": "No",
+      "equipmentProvided": "No",
+      "shiftType": "Day Shift",
+      "companyName": "Structure",
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "clientAccount": "Patrick Joseph",
+      "agentName": "Gustave Samuel",
+      "idCreatedBy": "",
+      "updatedAt": "2026-08-24T18:01:24.898Z"
+    },
+    "isReverted": false,
+    "date": "2026-08-24T22:59:42.978Z",
+    "action": "MODIFIER"
+  },
+  {
+    "id": "l9GQ8belIvRDO81S84Il",
+    "details": "[Automated Health Care - Paulemond Salomon] 1 modification :\n• Statut d'emploi : \"Upcoming\" ➔ \"Terminated\"",
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "clientAccount": "Paul Wesny",
+      "shiftType": "Day Shift",
+      "employmentType": "Full-time",
+      "idCreatedBy": "",
+      "productionSchedule": "Monday - Friday 09h00AM - 05h30PM",
+      "trainingSchedule": "Monday - Friday 09h00AM - 05h30PM",
+      "equipmentStatus": "N/A",
+      "isReplacement": "No",
+      "comments": "09/08/2026 : c ID wesny nou t submit // ",
+      "languages": [
+        "English",
+        "Haitian Creole"
+      ],
+      "equipmentCondition": "N/A",
+      "agentName": "Paulemond Salomon",
+      "remplacantName": "",
+      "scheduleType": "Production",
+      "isActive": false,
+      "companyName": "Automated Health Care",
+      "trainingDuration": "1 Week",
+      "updatedAt": "2026-09-08T19:56:41.484Z",
+      "replacementNames": [],
+      "employmentStatus": "Terminated",
+      "replacementName": "",
+      "equipmentProvided": "Yes",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "endDate": "",
+      "weeklyHours": "40 hours",
+      "createdAt": "2026-09-08T19:56:41.484Z",
+      "workSchedule": "Monday - Friday 09h00AM - 05h30PM",
+      "startDate": "2026-09-10"
+    },
+    "projectId": "TxzxjVjGH4TK89FSYgQq",
+    "previousState": {
+      "workSchedule": "Monday - Friday 09h00AM - 05h30PM",
+      "updatedAt": "2026-09-08T19:56:41.484Z",
+      "comments": "09/08/2026 : c ID wesny nou t submit // ",
+      "agentName": "Paulemond Salomon",
+      "weeklyHours": "40 hours",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "isReplacement": "No",
+      "languages": [
+        "English",
+        "Haitian Creole"
+      ],
+      "equipmentCondition": "N/A",
+      "replacementName": "",
+      "employmentStatus": "Upcoming",
+      "isActive": false,
+      "equipmentProvided": "Yes",
+      "shiftType": "Day Shift",
+      "productionSchedule": "Monday - Friday 09h00AM - 05h30PM",
+      "clientAccount": "Paul Wesny",
+      "companyName": "Automated Health Care",
+      "replacementNames": [],
+      "trainingDuration": "1 Week",
+      "startDate": "2026-09-10",
+      "remplacantName": "",
+      "scheduleType": "Production",
+      "createdAt": "2026-09-08T19:56:41.484Z",
+      "equipmentStatus": "N/A",
+      "endDate": "",
+      "idCreatedBy": "",
+      "trainingSchedule": "Monday - Friday 09h00AM - 05h30PM",
+      "employmentType": "Full-time"
+    },
+    "isReverted": false,
+    "action": "MODIFIER",
+    "date": "2026-09-23T14:19:28.178Z"
+  },
+  {
+    "id": "lytw53HtVZ0Gt3AINQzo",
+    "nom": "MIKE THOMPSON",
+    "user": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "date": "2026-08-26T15:21:16.073Z",
+    "role": "Super Admin",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787757677,
+      "nanoseconds": 124000000
+    },
+    "nameUser": "MIKE THOMPSON",
+    "action": "Connexion aux Paramètres"
+  },
+  {
+    "id": "mdNkUPDp7KVqu2Yn6Aat",
+    "details": "[Helmates - Mona Simprevil] 2 modifications :\n• Statut d'emploi : \"Active\" ➔ \"Terminated\"\n• Statut d'activité : \"Actif\" ➔ \"Inactif\"",
+    "previousState": {
+      "endDate": "",
+      "equipmentStatus": "N/A",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 287000000
+      },
+      "startDate": "2025-12-04",
+      "weeklyHours": "40 Hours",
+      "employmentStatus": "Active",
+      "isReplacement": "Yes",
+      "scheduleType": "Production",
+      "equipmentProvided": "No",
+      "clientAccount": "Magdala Jn Simon",
+      "agentName": "Mona Simprevil",
+      "remplacantName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "replacementName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "productionSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "idCreatedBy": "",
+      "comments": "",
+      "replacementNames": [
+        "Phabiola Pierre",
+        "Afeni Dambreville Michelle"
+      ],
+      "trainingDuration": "1 Week",
+      "updatedAt": "2026-08-24T22:17:07.751Z",
+      "equipmentCondition": "N/A",
+      "workSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "employmentType": "Full-time",
+      "trainingSchedule": "",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "shiftType": "Day Shift",
+      "companyName": "Helmates",
+      "isActive": true,
+      "languages": [
+        "English"
+      ]
+    },
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "projectId": "8WuClTbyYMLuI5j8qQE3",
+    "isReverted": false,
+    "date": "2026-08-25T16:44:44.118Z",
+    "newState": {
+      "workSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "updatedAt": "2026-08-24T22:17:07.751Z",
+      "comments": "",
+      "agentName": "Mona Simprevil",
+      "weeklyHours": "40 Hours",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "isReplacement": "Yes",
+      "languages": [
+        "English"
+      ],
+      "equipmentCondition": "N/A",
+      "replacementName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "employmentStatus": "Terminated",
+      "isActive": false,
+      "equipmentProvided": "No",
+      "shiftType": "Day Shift",
+      "productionSchedule": "Monday - Friday, 10:00 AM - 06:30 PM",
+      "clientAccount": "Magdala Jn Simon",
+      "companyName": "Helmates",
+      "replacementNames": [
+        "Phabiola Pierre",
+        "Afeni Dambreville Michelle"
+      ],
+      "trainingDuration": "1 Week",
+      "startDate": "2025-12-04",
+      "remplacantName": "Phabiola Pierre, Afeni Dambreville Michelle",
+      "scheduleType": "Production",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 287000000
+      },
+      "equipmentStatus": "N/A",
+      "endDate": "",
+      "idCreatedBy": "",
+      "trainingSchedule": "",
+      "employmentType": "Full-time"
+    }
+  },
+  {
+    "id": "nbJU6UkGW6E1KOOsFRq3",
+    "projectId": "Btfbr9PUt02jWazwLmX4",
+    "action": "MODIFIER",
+    "previousState": {
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "equipmentCondition": null,
+      "updatedAt": "2026-08-24T22:11:43.159Z",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "remplacantName": "",
+      "agentName": "Erique Allan J.",
+      "equipmentStatus": "In Use",
+      "productionSchedule": "Monday - Friday, 8:30 AM - 5:30 PM",
+      "companyName": "Connexus",
+      "scheduleType": "Production",
+      "idCreatedBy": null,
+      "languages": [
+        "English",
+        "French"
+      ],
+      "trainingSchedule": "",
+      "shiftType": "Day Shift",
+      "employmentType": "Full-time",
+      "endDate": null,
+      "workSchedule": "Monday - Friday, 8:30 AM - 5:30 PM",
+      "weeklyHours": "40 Hours",
+      "startDate": "2025-04-07",
+      "replacementName": "",
+      "isActive": false,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 477000000
+      },
+      "clientAccount": "Patrick Joseph",
+      "equipmentProvided": "Yes",
+      "comments": null,
+      "employmentStatus": "Inactive",
+      "isReplacement": "No"
+    },
+    "details": "[Connexus - Erique Allan J.] 2 modifications :\n• Statut d'emploi : \"Inactive\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "equipmentCondition": null,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 477000000
+      },
+      "productionSchedule": "Monday - Friday, 8:30 AM - 5:30 PM",
+      "idCreatedBy": null,
+      "startDate": "2025-04-07",
+      "endDate": null,
+      "clientAccount": "Patrick Joseph",
+      "companyName": "Connexus",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "equipmentStatus": "In Use",
+      "equipmentProvided": "Yes",
+      "isReplacement": "No",
+      "trainingSchedule": "",
+      "workSchedule": "Monday - Friday, 8:30 AM - 5:30 PM",
+      "agentName": "Erique Allan J.",
+      "employmentType": "Full-time",
+      "comments": null,
+      "updatedAt": "2026-08-24T22:11:43.159Z",
+      "remplacantName": "",
+      "replacementName": "",
+      "shiftType": "Day Shift",
+      "scheduleType": "Production",
+      "weeklyHours": "40 Hours",
+      "employmentStatus": "Active",
+      "languages": [
+        "English",
+        "French"
+      ],
+      "isActive": true
+    },
+    "isReverted": false,
+    "date": "2026-08-24T22:50:13.577Z"
+  },
+  {
+    "id": "oTGUf3t0HsbTkEaWE9oH",
+    "details": "Export et téléchargement complet du tableau des projets au format PDF par CADET JOHN (Admin)",
+    "nom": "CADET JOHN",
+    "action": "Téléchargement PDF",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787685736,
+      "nanoseconds": 483000000
+    },
+    "user": "CADET JOHN",
+    "date": "2026-08-25T19:22:15.014Z",
+    "role": "Admin",
+    "nameUser": "CADET JOHN"
+  },
+  {
+    "id": "pLWpw2AyXEQ3873z07bF",
+    "isReverted": false,
+    "previousState": {
+      "isReplacement": "No",
+      "employmentStatus": "Active",
+      "startDate": "2026-02-09",
+      "replacementName": "",
+      "clientAccount": "Patrick Joseph",
+      "comments": null,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 756000000
+      },
+      "idCreatedBy": null,
+      "equipmentCondition": null,
+      "endDate": null,
+      "companyName": "Focus Care",
+      "isActive": true,
+      "dayOff": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ],
+      "updatedAt": "2026-08-24T13:55:20.084Z",
+      "equipmentStatus": "In Use",
+      "workSchedule": "11:00 AM - 7:30 PM",
+      "agentName": "Bellamy Moise",
+      "employmentType": "Full-time",
+      "equipmentProvided": "Yes",
+      "languages": [
+        "English"
+      ],
+      "remplacantName": "",
+      "weeklyHours": "24 h",
+      "trainingDuration": "2 weeks",
+      "replacementNames": [],
+      "shiftType": "Day Shift"
+    },
+    "newState": {
+      "replacementNames": [],
+      "trainingDuration": "2 weeks",
+      "equipmentCondition": null,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 756000000
+      },
+      "productionSchedule": "11:00 AM - 7:30 PM",
+      "idCreatedBy": null,
+      "startDate": "2026-02-09",
+      "endDate": null,
+      "clientAccount": "Patrick Joseph",
+      "companyName": "Focus Care",
+      "dayOff": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ],
+      "equipmentStatus": "In Use",
+      "equipmentProvided": "Yes",
+      "isReplacement": "No",
+      "trainingSchedule": "",
+      "workSchedule": "11:00 AM - 7:30 PM",
+      "agentName": "Bellamy Moise",
+      "employmentType": "Part-time",
+      "comments": null,
+      "updatedAt": "2026-08-24T13:55:20.084Z",
+      "remplacantName": "",
+      "replacementName": "",
+      "shiftType": "Day Shift",
+      "scheduleType": "Production",
+      "weeklyHours": "24 Hours",
+      "employmentStatus": "Active",
+      "languages": [
+        "English"
+      ],
+      "isActive": true
+    },
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "projectId": "Vt3BNLwzBHn16EBiAJDt",
+    "details": "[Focus Care - Bellamy Moise] 4 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"11:00 AM - 7:30 PM\"\n• Heures par semaine : \"24 h\" ➔ \"24 Hours\"\n• Type d'emploi : \"Full-time\" ➔ \"Part-time\"",
+    "date": "2026-08-24T22:13:52.884Z"
+  },
+  {
+    "id": "qRbIH14BBErTxwRYbuL4",
+    "isReverted": false,
+    "newState": {
+      "trainingSchedule": "8am",
+      "updatedAt": "2026-08-24T22:31:23.879Z",
+      "agentName": "Alide Saiphka Delva",
+      "idCreatedBy": null,
+      "equipmentProvided": "Yes",
+      "languages": [
+        "English",
+        "French"
+      ],
+      "equipmentCondition": null,
+      "companyName": "Robert Half",
+      "replacementName": "",
+      "trainingDuration": "2 Weeks",
+      "productionSchedule": "Monday, Wednesday, Thursday, Friday and Saturday, 9:00 AM - 5:30 PM",
+      "shiftType": "Day Shift",
+      "replacementNames": [],
+      "scheduleType": "Production",
+      "employmentType": "Full-time",
+      "isActive": true,
+      "startDate": "2025-09-08",
+      "dayOff": [
+        "Tuesday",
+        "Sunday"
+      ],
+      "employmentStatus": "Active",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 145000000
+      },
+      "workSchedule": "Monday, Wednesday, Thursday, Friday and Saturday, 9:00 AM - 5:30 PM",
+      "comments": "equipment projec sa, knn ap bay prob nan five9 lan when internet donw, yo t voye yn 2eme equipements men nou pat antre avel / ",
+      "isReplacement": "No",
+      "endDate": null,
+      "remplacantName": "",
+      "weeklyHours": "40 Hours",
+      "equipmentStatus": "In Use",
+      "clientAccount": "Trisha Vilmont"
+    },
+    "action": "MODIFIER",
+    "previousState": {
+      "clientAccount": "Trisha Vilmont",
+      "companyName": "Robert Half",
+      "remplacantName": "",
+      "equipmentProvided": "Yes",
+      "comments": "equipment projec sa, knn ap bay prob nan five9 lan when internet donw, yo t voye yn 2eme equipements men nou pat antre avel / ",
+      "trainingSchedule": "8am",
+      "isReplacement": "No",
+      "employmentType": "Full-time",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "replacementName": "",
+      "dayOff": [
+        "Tuesday",
+        "Sunday"
+      ],
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 145000000
+      },
+      "idCreatedBy": null,
+      "isActive": false,
+      "scheduleType": "Production",
+      "startDate": "2025-09-08",
+      "shiftType": "Day Shift",
+      "languages": [],
+      "employmentStatus": "Production",
+      "weeklyHours": "40 Hours",
+      "agentName": "Alide Saiphka Delva",
+      "endDate": null,
+      "equipmentCondition": null,
+      "workSchedule": "Monday, Wednesday, Thursday, Friday and Saturday, 9:00 AM - 5:30 PM",
+      "equipmentStatus": "In Use",
+      "productionSchedule": "Monday, Wednesday, Thursday, Friday and Saturday, 9:00 AM - 5:30 PM",
+      "updatedAt": "2026-08-24T22:31:23.879Z"
+    },
+    "nom": "MIKE THOMPSON",
+    "projectId": "SmzCdHqIXFCoE5uipRxZ",
+    "details": "[Robert Half - Alide Saiphka Delva] 3 modifications :\n• Statut d'emploi : \"Production\" ➔ \"Active\"\n• Langues : \"Aucun\" ➔ \"English, French\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "date": "2026-08-24T22:31:48.223Z"
+  },
+  {
+    "id": "qpkd7js8NyZI5bIwhBPK",
+    "isReverted": false,
+    "projectId": "Vt3BNLwzBHn16EBiAJDt",
+    "nom": "MIKE THOMPSON",
+    "action": "MODIFIER",
+    "details": "[Focus Care - Bellamy Moise] 3 modifications :\n• Horaire de production : \"11:00 AM - 7:30 PM\" ➔ \"Friday - Saturday - Sunday 11:00 AM - 7:30 PM\"\n• Horaire de formation : \"Non spécifié\" ➔ \"Monday - Friday 10h00 AM - 6h00PM\"\n• Horaire de travail : \"11:00 AM - 7:30 PM\" ➔ \"Friday - Saturday - Sunday 11:00 AM - 7:30 PM\"",
+    "previousState": {
+      "employmentType": "Part-time",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 756000000
+      },
+      "replacementName": "",
+      "startDate": "2026-02-09",
+      "equipmentProvided": "Yes",
+      "idCreatedBy": null,
+      "companyName": "Focus Care",
+      "employmentStatus": "Active",
+      "equipmentCondition": null,
+      "scheduleType": "Production",
+      "remplacantName": "",
+      "clientAccount": "Patrick Joseph",
+      "productionSchedule": "11:00 AM - 7:30 PM",
+      "isReplacement": "No",
+      "endDate": null,
+      "comments": null,
+      "agentName": "Bellamy Moise",
+      "equipmentStatus": "In Use",
+      "updatedAt": "2026-08-24T22:13:52.686Z",
+      "replacementNames": [],
+      "trainingDuration": "2 weeks",
+      "shiftType": "Day Shift",
+      "dayOff": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ],
+      "isActive": true,
+      "trainingSchedule": "",
+      "languages": [
+        "English"
+      ],
+      "weeklyHours": "24 Hours",
+      "workSchedule": "11:00 AM - 7:30 PM"
+    },
+    "date": "2026-08-24T23:05:04.662Z",
+    "newState": {
+      "idCreatedBy": null,
+      "workSchedule": "Friday - Saturday - Sunday 11:00 AM - 7:30 PM",
+      "replacementNames": [],
+      "comments": null,
+      "trainingDuration": "2 weeks",
+      "isReplacement": "No",
+      "equipmentStatus": "In Use",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 756000000
+      },
+      "trainingSchedule": "Monday - Friday 10h00 AM - 6h00PM",
+      "companyName": "Focus Care",
+      "clientAccount": "Patrick Joseph",
+      "startDate": "2026-02-09",
+      "isActive": true,
+      "scheduleType": "Production",
+      "productionSchedule": "Friday - Saturday - Sunday 11:00 AM - 7:30 PM",
+      "employmentType": "Part-time",
+      "shiftType": "Day Shift",
+      "equipmentCondition": null,
+      "languages": [
+        "English"
+      ],
+      "equipmentProvided": "Yes",
+      "remplacantName": "",
+      "employmentStatus": "Active",
+      "agentName": "Bellamy Moise",
+      "replacementName": "",
+      "endDate": null,
+      "weeklyHours": "24 Hours",
+      "updatedAt": "2026-08-24T22:13:52.686Z",
+      "dayOff": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ]
+    }
+  },
+  {
+    "id": "qyxS130AN7QqAh3ORbdd",
+    "nameUser": "MIKE THOMPSON",
+    "role": "Super Admin",
+    "date": "2026-08-24T23:12:44.320Z",
+    "user": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787613166,
+      "nanoseconds": 34000000
+    },
+    "nom": "MIKE THOMPSON",
+    "action": "Téléchargement PDF",
+    "details": "Export et téléchargement complet du tableau des projets au format PDF par MIKE THOMPSON (Super Admin)"
+  },
+  {
+    "id": "rLTJCMfR8y0BM0Syolhw",
+    "date": "2026-08-24T22:13:08.918Z",
+    "previousState": {
+      "shiftType": "Day Shift",
+      "idCreatedBy": null,
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "trainingDuration": "3 months",
+      "languages": [
+        "English"
+      ],
+      "replacementNames": [
+        "Steevenson Rudolph Jeudy"
+      ],
+      "agentName": "Augustin Carlos",
+      "scheduleType": "Training",
+      "trainingSchedule": "8am-2pm",
+      "equipmentStatus": "In Use",
+      "companyName": "FirstSource",
+      "updatedAt": "2026-08-24T18:38:34.690Z",
+      "endDate": null,
+      "employmentType": "Full-time",
+      "isReplacement": "Yes",
+      "equipmentProvided": "Yes",
+      "isActive": true,
+      "clientAccount": "Bataille Jean Thyvelt",
+      "equipmentCondition": null,
+      "weeklyHours": "40",
+      "remplacantName": "Steevenson Rudolph Jeudy",
+      "employmentStatus": "Active",
+      "replacementName": "Steevenson Rudolph Jeudy",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 673000000
+      },
+      "productionSchedule": "Monday to Friday, 12:00 PM - 9:00 PM",
+      "workSchedule": "8am-2pm",
+      "comments": "we used the initial agent ID",
+      "startDate": "2026-01-26"
+    },
+    "details": "[FirstSource - Augustin Carlos] 3 modifications :\n• Horaire de formation : \"8am-2pm\" ➔ \"11h00PM - 08h00PM\"\n• Horaire de travail : \"8am-2pm\" ➔ \"11h00PM - 08h00PM\"\n• Heures par semaine : \"40\" ➔ \"40 Hours\"",
+    "projectId": "whsWQZs3GrWSXsy4l1DP",
+    "nom": "MIKE THOMPSON",
+    "action": "MODIFIER",
+    "newState": {
+      "idCreatedBy": null,
+      "workSchedule": "11h00PM - 08h00PM",
+      "replacementNames": [
+        "Steevenson Rudolph Jeudy"
+      ],
+      "comments": "we used the initial agent ID",
+      "trainingDuration": "3 months",
+      "isReplacement": "Yes",
+      "equipmentStatus": "In Use",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 673000000
+      },
+      "trainingSchedule": "11h00PM - 08h00PM",
+      "companyName": "FirstSource",
+      "clientAccount": "Bataille Jean Thyvelt",
+      "startDate": "2026-01-26",
+      "isActive": true,
+      "scheduleType": "Training",
+      "productionSchedule": "Monday to Friday, 12:00 PM - 9:00 PM",
+      "shiftType": "Day Shift",
+      "employmentType": "Full-time",
+      "equipmentCondition": null,
+      "languages": [
+        "English"
+      ],
+      "remplacantName": "Steevenson Rudolph Jeudy",
+      "employmentStatus": "Active",
+      "equipmentProvided": "Yes",
+      "agentName": "Augustin Carlos",
+      "replacementName": "Steevenson Rudolph Jeudy",
+      "endDate": null,
+      "weeklyHours": "40 Hours",
+      "updatedAt": "2026-08-24T18:38:34.690Z",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ]
+    },
+    "isReverted": false
+  },
+  {
+    "id": "rb7UoKzu66wcWo9EnXJR",
+    "role": "Super Admin",
+    "action": "Connexion aux Paramètres",
+    "nom": "MIKE THOMPSON",
+    "nameUser": "MIKE THOMPSON",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787754755,
+      "nanoseconds": 907000000
+    },
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "date": "2026-08-26T14:32:34.544Z",
+    "user": "MIKE THOMPSON"
+  },
+  {
+    "id": "sNXPBlwnhGN9v3Hfu2la",
+    "details": "[Perdoceoed - Roselye Handslande Louis] 1 modification :\n• Nom de l'entreprise : \"Perdeceoed\" ➔ \"Perdoceoed\"",
+    "nom": "MIKE THOMPSON",
+    "action": "MODIFIER",
+    "newState": {
+      "comments": "nou poko itilize, equipement company an, nou use Comet pou pran kntwol equipment an depi lotbo an. ajan an ap travay sou APP COMET lan.\n",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "idCreatedBy": null,
+      "trainingSchedule": "09h 30 - 06h30",
+      "equipmentStatus": null,
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "isActive": true,
+      "createdAt": "2026-08-10T16:12:45.238Z",
+      "equipmentCondition": null,
+      "trainingDuration": "2 Weeks ",
+      "companyName": "Perdoceoed",
+      "replacementNames": [],
+      "startDate": "2026-06-08",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "shiftType": "Day Shift",
+      "remplacantName": "",
+      "endDate": "",
+      "languages": [
+        "English"
+      ],
+      "employmentStatus": "Active",
+      "replacementName": "",
+      "employmentType": "Full-time",
+      "agentName": "Roselye Handslande Louis",
+      "clientAccount": "Magdala Jn Simon",
+      "updatedAt": "2026-08-25T16:42:26.797Z",
+      "scheduleType": "Production",
+      "equipmentProvided": "Yes",
+      "isReplacement": "No",
+      "weeklyHours": "40 Hours"
+    },
+    "previousState": {
+      "idCreatedBy": null,
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks ",
+      "comments": "nou poko itilize, equipement company an, nou use Comet pou pran kntwol equipment an depi lotbo an. ajan an ap travay sou APP COMET lan.\n",
+      "isReplacement": "No",
+      "createdAt": "2026-08-10T16:12:45.238Z",
+      "equipmentStatus": null,
+      "trainingSchedule": "09h 30 - 06h30",
+      "companyName": "Perdeceoed",
+      "clientAccount": "Magdala Jn Simon",
+      "startDate": "2026-06-08",
+      "isActive": true,
+      "scheduleType": "Production",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "shiftType": "Day Shift",
+      "employmentType": "Full-time",
+      "equipmentCondition": null,
+      "languages": [
+        "English"
+      ],
+      "employmentStatus": "Active",
+      "equipmentProvided": "Yes",
+      "remplacantName": "",
+      "agentName": "Roselye Handslande Louis",
+      "replacementName": "",
+      "endDate": "",
+      "weeklyHours": "40 Hours",
+      "updatedAt": "2026-08-25T16:42:26.797Z",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ]
+    },
+    "isReverted": false,
+    "date": "2026-09-23T21:43:20.988Z",
+    "projectId": "OUFI0VVttHKz4jQjINHg"
+  },
+  {
+    "id": "sUjHRdGHVAcVcIXZrmiF",
+    "details": "[Cenyauri Health Solution - St Hubert Lenz Kervens] 4 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Monday - Friday, 9:00 AM - 5:30 PM\"\n• Horaire de travail : \"Monday to Friday, 9:00 AM - 5:30 PM\" ➔ \"Monday - Friday, 9:00 AM - 5:30 PM\"\n• Heures par semaine : \"40\" ➔ \"40 Hours\"",
+    "newState": {
+      "startDate": "2026-02-09",
+      "trainingDuration": "2 weeks ",
+      "replacementNames": [],
+      "comments": null,
+      "weeklyHours": "40 Hours",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 398000000
+      },
+      "remplacantName": "",
+      "scheduleType": "Production",
+      "isReplacement": "No",
+      "replacementName": "",
+      "isActive": true,
+      "equipmentProvided": null,
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "clientAccount": "Patrick Joseph",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "trainingSchedule": "",
+      "equipmentCondition": null,
+      "employmentType": "Full-time",
+      "updatedAt": "2026-08-21T21:45:19.048Z",
+      "endDate": null,
+      "companyName": "Cenyauri Health Solution",
+      "agentName": "St Hubert Lenz Kervens",
+      "equipmentStatus": null,
+      "idCreatedBy": null,
+      "languages": [
+        "English"
+      ],
+      "shiftType": "Day Shift",
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "employmentStatus": "Active"
+    },
+    "isReverted": false,
+    "projectId": "iYPFeSawonpz7QG2rVvk",
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "date": "2026-08-24T21:40:51.423Z",
+    "previousState": {
+      "replacementNames": [],
+      "isActive": true,
+      "trainingDuration": "2 weeks ",
+      "endDate": null,
+      "isReplacement": "No",
+      "clientAccount": "Patrick Joseph",
+      "employmentType": "Full-time",
+      "equipmentStatus": null,
+      "equipmentCondition": null,
+      "comments": null,
+      "startDate": "2026-02-09",
+      "weeklyHours": "40",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 398000000
+      },
+      "remplacantName": "",
+      "languages": [
+        "English"
+      ],
+      "idCreatedBy": null,
+      "workSchedule": "Monday to Friday, 9:00 AM - 5:30 PM",
+      "shiftType": "Day Shift",
+      "replacementName": "",
+      "updatedAt": "2026-08-21T21:45:19.048Z",
+      "equipmentProvided": null,
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "agentName": "St Hubert Lenz Kervens",
+      "companyName": "Cenyauri Health Solution",
+      "employmentStatus": "Active"
+    }
+  },
+  {
+    "id": "tVw1k4DYpC20WLLDmZDD",
+    "details": "[Struction / Maximus - Gustave Samuel] 4 modifications :\n• Horaire de formation : \"Monday - Friday 09h00 AM - 6h00PM\" ➔ \"Monday - Friday 09h00 AM - 05h30PM\"\n• Horaire de travail : \"Monday - Friday 09h00 AM - 6h00PM\" ➔ \"Monday - Friday 09h00 AM - 05h30PM\"\n• Statut d'emploi : \"Upcoming\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "newState": {
+      "comments": "orientation an start on 26 Aout / nou use ID ak foto agent an / 2 weeks training and  3 weeks nesting / ",
+      "updatedAt": "2026-08-30T16:10:11.495Z",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "replacementNames": [],
+      "replacementName": "",
+      "trainingDuration": "2 Weeks",
+      "agentName": "Gustave Samuel",
+      "companyName": "Struction / Maximus",
+      "remplacantName": "",
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "equipmentCondition": "N/A",
+      "trainingSchedule": "Monday - Friday 09h00 AM - 05h30PM",
+      "isActive": true,
+      "idCreatedBy": "",
+      "scheduleType": "Training",
+      "productionSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "shiftType": "Day Shift",
+      "employmentType": "Full-time",
+      "startDate": "2026-08-31",
+      "equipmentProvided": "No",
+      "endDate": "",
+      "weeklyHours": "40 Hours",
+      "equipmentStatus": "N/A",
+      "createdAt": "2026-08-24T18:01:24.898Z",
+      "isReplacement": "No",
+      "employmentStatus": "Active",
+      "clientAccount": "Patrick Joseph",
+      "workSchedule": "Monday - Friday 09h00 AM - 05h30PM"
+    },
+    "isReverted": false,
+    "projectId": "FG0Kr6BIMrsgrHIO1OFe",
+    "action": "MODIFIER",
+    "nom": "MIKE THOMPSON",
+    "date": "2026-08-31T13:15:38.232Z",
+    "previousState": {
+      "comments": "orientation an start on 26 Aout / nou use ID ak foto agent an / 2 weeks training and  3 weeks nesting / ",
+      "updatedAt": "2026-08-30T16:10:11.495Z",
+      "productionSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "equipmentCondition": "N/A",
+      "equipmentProvided": "No",
+      "agentName": "Gustave Samuel",
+      "remplacantName": "",
+      "idCreatedBy": "",
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "companyName": "Struction / Maximus",
+      "isActive": false,
+      "equipmentStatus": "N/A",
+      "workSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "shiftType": "Day Shift",
+      "employmentType": "Full-time",
+      "employmentStatus": "Upcoming",
+      "replacementNames": [],
+      "trainingDuration": "2 Weeks",
+      "startDate": "2026-08-31",
+      "endDate": "",
+      "createdAt": "2026-08-24T18:01:24.898Z",
+      "isReplacement": "No",
+      "replacementName": "",
+      "scheduleType": "Training",
+      "clientAccount": "Patrick Joseph",
+      "trainingSchedule": "Monday - Friday 09h00 AM - 6h00PM",
+      "weeklyHours": "40 Hours"
+    }
+  },
+  {
+    "id": "tsmLXEmh9g3C4hdr7Nwy",
+    "action": "AJOUTER NOUVEL LIGNE",
+    "details": "Création du projet [HP-One - N/A] :\n• Compte client : Michel Aupont\n• Horaire : Monday - Friday 09h00 - 05h00PM (40 Hours)\n• Jours de repos : Sunday, Saturday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : 2 Weeks\n• Équipement : Yes (Statut : N/A)\n• Langues : English",
+    "nom": "MIKE THOMPSON",
+    "date": "2026-08-28T21:59:35.694Z",
+    "isReverted": false
+  },
+  {
+    "id": "uI4UuDjKUYCZV10PNaKe",
+    "isReverted": false,
+    "previousState": {
+      "comments": null,
+      "updatedAt": "2026-08-24T16:52:38.098Z",
+      "dayOff": [
+        "Thursday",
+        "Friday",
+        "Monday",
+        "Wednesday"
+      ],
+      "equipmentCondition": null,
+      "equipmentProvided": "Yes",
+      "agentName": "Thelusma Ashley Cappuccini",
+      "remplacantName": "",
+      "idCreatedBy": null,
+      "languages": [
+        "English"
+      ],
+      "companyName": "Focus Care",
+      "isActive": true,
+      "equipmentStatus": "In Use",
+      "workSchedule": "Saturday to Wednesday, 11:00 AM - 7:30 PM",
+      "shiftType": "Day Shift",
+      "employmentType": "Full-time",
+      "employmentStatus": "Upcoming",
+      "replacementNames": [],
+      "startDate": "2026-02-17",
+      "trainingDuration": "2 weeks ",
+      "endDate": null,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 835000000
+      },
+      "isReplacement": "No",
+      "replacementName": "",
+      "clientAccount": "Jean Maccimene",
+      "weeklyHours": "24 h"
+    },
+    "projectId": "hWHslQlOUQeEFYl1HnQc",
+    "date": "2026-08-24T22:14:37.311Z",
+    "newState": {
+      "employmentType": "Part-time",
+      "replacementName": "",
+      "updatedAt": "2026-08-24T16:52:38.098Z",
+      "employmentStatus": "Active",
+      "agentName": "Thelusma Ashley Cappuccini",
+      "endDate": null,
+      "comments": null,
+      "idCreatedBy": null,
+      "scheduleType": "Production",
+      "companyName": "Focus Care",
+      "clientAccount": "Jean Maccimene",
+      "remplacantName": "",
+      "languages": [
+        "English"
+      ],
+      "dayOff": [
+        "Thursday",
+        "Friday",
+        "Monday",
+        "Wednesday"
+      ],
+      "isActive": true,
+      "isReplacement": "No",
+      "shiftType": "Day Shift",
+      "startDate": "2026-02-17",
+      "workSchedule": "Saturday to Wednesday, 11:00 AM - 7:30 PM",
+      "equipmentStatus": "In Use",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378364,
+        "nanoseconds": 835000000
+      },
+      "trainingSchedule": "",
+      "replacementNames": [],
+      "equipmentProvided": "Yes",
+      "equipmentCondition": null,
+      "trainingDuration": "2 weeks ",
+      "weeklyHours": "24 h",
+      "productionSchedule": "Saturday to Wednesday, 11:00 AM - 7:30 PM"
+    },
+    "details": "[Focus Care - Thelusma Ashley Cappuccini] 4 modifications :\n• Type d'horaire : \"Non spécifié\" ➔ \"Production\"\n• Horaire de production : \"Non spécifié\" ➔ \"Saturday to Wednesday, 11:00 AM - 7:30 PM\"\n• Type d'emploi : \"Full-time\" ➔ \"Part-time\"\n• Statut d'emploi : \"Upcoming\" ➔ \"Active\"",
+    "nom": "MIKE THOMPSON",
+    "action": "MODIFIER"
+  },
+  {
+    "id": "vgKdvvEoUqWvk6Pd6ZM2",
+    "user": "MIKE THOMPSON",
+    "action": "Connexion aux Paramètres",
+    "date": "2026-08-26T14:22:05.745Z",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1787754125,
+      "nanoseconds": 677000000
+    },
+    "nameUser": "MIKE THOMPSON",
+    "nom": "MIKE THOMPSON",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "role": "Super Admin"
+  },
+  {
+    "id": "xglocxjRYp9bNhe3WtG2",
+    "nom": "MIKE THOMPSON",
+    "newState": {
+      "employmentType": "Full-time",
+      "replacementName": "",
+      "updatedAt": "2026-08-24T23:06:53.942Z",
+      "employmentStatus": "Active",
+      "agentName": "Roody Alphonse",
+      "endDate": null,
+      "scheduleType": "Production",
+      "idCreatedBy": null,
+      "comments": "Chak semaine schedule lan chanje / ",
+      "companyName": "Victoria Secret",
+      "clientAccount": "Patrick Joseph",
+      "remplacantName": "",
+      "languages": [
+        "English"
+      ],
+      "dayOff": [
+        "Tuesday",
+        "Friday",
+        "Saturday"
+      ],
+      "isActive": true,
+      "isReplacement": "No",
+      "shiftType": "Night Shift",
+      "startDate": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1743292800,
+        "nanoseconds": 0
+      },
+      "workSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "equipmentStatus": "In Use",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 193000000
+      },
+      "trainingSchedule": "Monday - Friday 11h00 AM - 08h30PM",
+      "replacementNames": [],
+      "equipmentProvided": "Yes",
+      "equipmentCondition": null,
+      "trainingDuration": "1 month",
+      "weeklyHours": "40 Hours",
+      "productionSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM"
+    },
+    "date": "2026-08-24T23:15:33.174Z",
+    "isReverted": false,
+    "projectId": "SKttmQ5yUQUzUOSDHgYj",
+    "details": "[Victoria Secret - Roody Alphonse] 2 modifications :\n• Statut d'emploi : \"Production\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "action": "MODIFIER",
+    "previousState": {
+      "shiftType": "Night Shift",
+      "workSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "dayOff": [
+        "Tuesday",
+        "Friday",
+        "Saturday"
+      ],
+      "trainingDuration": "1 month",
+      "idCreatedBy": null,
+      "languages": [
+        "English"
+      ],
+      "replacementNames": [],
+      "companyName": "Victoria Secret",
+      "agentName": "Roody Alphonse",
+      "trainingSchedule": "Monday - Friday 11h00 AM - 08h30PM",
+      "equipmentStatus": "In Use",
+      "endDate": null,
+      "updatedAt": "2026-08-24T23:06:53.942Z",
+      "scheduleType": "Production",
+      "employmentType": "Full-time",
+      "equipmentProvided": "Yes",
+      "isActive": false,
+      "isReplacement": "No",
+      "employmentStatus": "Production",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 193000000
+      },
+      "equipmentCondition": null,
+      "remplacantName": "",
+      "replacementName": "",
+      "weeklyHours": "40 Hours",
+      "clientAccount": "Patrick Joseph",
+      "productionSchedule": "Sunday, Monday, Wednesday and Thursday, 1:30 PM - 12:00 AM",
+      "startDate": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1743292800,
+        "nanoseconds": 0
+      },
+      "comments": "Chak semaine schedule lan chanje / "
+    }
+  },
+  {
+    "id": "yZ1OvaNG1Cyq3D51yDzM",
+    "nom": "MIKE THOMPSON",
+    "action": "AJOUTER NOUVEL LIGNE",
+    "details": "Création du projet [Superior plus Propane - Baptiste Joseph Decatrel] :\n• Compte client : Michel Aupont\n• Horaire : Monday - Friday 09h00AM - 04h30PM (40 Hours)\n• Jours de repos : Sunday, Saturday\n• Emploi : Full-time (Active)\n• Shift : Day Shift | Formation : 2 Weeks\n• Équipement : Yes (Statut : N/A)\n• Langues : English",
+    "date": "2026-09-14T06:00:55.719Z",
+    "isReverted": false
+  },
+  {
+    "id": "ydQxiEWmedfVqCbBlhlL",
+    "role": "Super Admin",
+    "nameUser": "MIKE THOMPSON",
+    "nom": "MIKE THOMPSON",
+    "action": "Connexion aux Paramètres",
+    "details": "Connexion au panneau de configuration des paramètres par MIKE THOMPSON (Super Admin)",
+    "timestamp": {
+      "type": "firestore/timestamp/1.0",
+      "seconds": 1788488479,
+      "nanoseconds": 628000000
+    },
+    "date": "2026-09-04T02:21:18.054Z",
+    "user": "MIKE THOMPSON"
+  },
+  {
+    "id": "z7C3qX0WpslCQ6pfZUlw",
+    "isReverted": false,
+    "nom": "MIKE THOMPSON",
+    "previousState": {
+      "shiftType": "Day Shift",
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "trainingDuration": "2 Weeks ",
+      "idCreatedBy": null,
+      "languages": [
+        "English"
+      ],
+      "replacementNames": [],
+      "companyName": "Perdeceoed",
+      "agentName": "Roselye Handslande Louis",
+      "trainingSchedule": "",
+      "equipmentStatus": null,
+      "endDate": null,
+      "updatedAt": "2026-08-24T22:52:11.622Z",
+      "scheduleType": "Production",
+      "employmentType": "Full-time",
+      "equipmentProvided": "Yes",
+      "isActive": false,
+      "isReplacement": "No",
+      "employmentStatus": "Production",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 238000000
+      },
+      "equipmentCondition": null,
+      "remplacantName": "",
+      "replacementName": "",
+      "weeklyHours": "40 Hours",
+      "clientAccount": "Magdala Jn Simon",
+      "startDate": "2026-06-08",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "comments": "nou poko itilize, equipement company an, nou use Comet pou pran kntwol equipment an depi lotbo an. ajan an ap travay sou APP COMET lan.\n"
+    },
+    "newState": {
+      "employmentType": "Full-time",
+      "replacementName": "",
+      "updatedAt": "2026-08-24T22:52:11.622Z",
+      "employmentStatus": "Active",
+      "agentName": "Roselye Handslande Louis",
+      "endDate": null,
+      "idCreatedBy": null,
+      "scheduleType": "Production",
+      "comments": "nou poko itilize, equipement company an, nou use Comet pou pran kntwol equipment an depi lotbo an. ajan an ap travay sou APP COMET lan.\n",
+      "companyName": "Perdeceoed",
+      "clientAccount": "Magdala Jn Simon",
+      "remplacantName": "",
+      "languages": [
+        "English"
+      ],
+      "dayOff": [
+        "Saturday",
+        "Sunday"
+      ],
+      "isActive": true,
+      "isReplacement": "No",
+      "shiftType": "Day Shift",
+      "startDate": "2026-06-08",
+      "workSchedule": "Monday - Friday, 9:00 AM - 5:30 PM",
+      "equipmentStatus": null,
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1786378365,
+        "nanoseconds": 238000000
+      },
+      "trainingSchedule": "",
+      "equipmentProvided": "Yes",
+      "replacementNames": [],
+      "equipmentCondition": null,
+      "trainingDuration": "2 Weeks ",
+      "weeklyHours": "40 Hours",
+      "productionSchedule": "Monday - Friday, 9:00 AM - 5:30 PM"
+    },
+    "action": "MODIFIER",
+    "date": "2026-08-24T22:58:41.434Z",
+    "details": "[Perdeceoed - Roselye Handslande Louis] 2 modifications :\n• Statut d'emploi : \"Production\" ➔ \"Active\"\n• Statut d'activité : \"Inactif\" ➔ \"Actif\"",
+    "projectId": "OUFI0VVttHKz4jQjINHg"
+  },
+  {
+    "id": "zWd5Xhd7dYNI33DU1Yb9",
+    "details": "Création du projet [Apple One - Normil Denilson] :\n• Compte client : Patrick Joseph\n• Horaire : N/A (N/A)\n• Jours de repos : Saturday, Sunday\n• Emploi : Full-time (Upcoming)\n• Shift : Day Shift | Formation : 1 Week\n• Équipement : Yes (Statut : N/A)\n• Langues : English",
+    "date": "2026-08-25T16:34:10.574Z",
+    "isReverted": false,
+    "nom": "MIKE THOMPSON",
+    "action": "AJOUTER NOUVEL LIGNE"
+  }
+]
