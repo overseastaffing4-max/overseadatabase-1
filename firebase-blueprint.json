@@ -1,0 +1,351 @@
+{
+  "entities": {
+    "Application": {
+      "title": "Application",
+      "description": "A job application submitted by a candidate",
+      "type": "object",
+      "properties": {
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "roleId": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "New",
+            "Reviewed",
+            "Interviewed",
+            "Rejected",
+            "Hired"
+          ]
+        },
+        "coverLetter": {
+          "type": "string"
+        },
+        "resumeName": {
+          "type": "string"
+        },
+        "resumeData": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "email",
+        "phone",
+        "status"
+      ]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "An authenticated administrator of the system",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin"
+          ]
+        }
+      },
+      "required": [
+        "email",
+        "role"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "A client testimonial displayed on the site",
+      "type": "object",
+      "properties": {
+        "quote": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "dateAdded": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "quote",
+        "author",
+        "role"
+      ]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "A contact message submitted by a visitor",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "message"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A project or assignment",
+      "type": "object",
+      "properties": {
+        "companyName": {
+          "type": "string"
+        },
+        "clientAccount": {
+          "type": "string"
+        },
+        "agentName": {
+          "type": "string"
+        },
+        "workSchedule": {
+          "type": "string"
+        },
+        "dayOff": {
+          "type": "array"
+        },
+        "weeklyHours": {
+          "type": "string"
+        },
+        "employmentType": {
+          "type": "string"
+        },
+        "employmentStatus": {
+          "type": "string"
+        },
+        "startDate": {
+          "type": "string"
+        },
+        "endDate": {
+          "type": "string"
+        },
+        "trainingDuration": {
+          "type": "string"
+        },
+        "isReplacement": {
+          "type": "string"
+        },
+        "replacementName": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array"
+        },
+        "shiftType": {
+          "type": "string"
+        },
+        "equipmentProvided": {
+          "type": "string"
+        },
+        "equipmentStatus": {
+          "type": "string"
+        },
+        "equipmentCondition": {
+          "type": "string"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "companyName",
+        "agentName"
+      ]
+    },
+    "Credential": {
+      "title": "Credential",
+      "description": "PIN code credentials and access roles",
+      "type": "object",
+      "properties": {
+        "nameUser": {
+          "type": "string"
+        },
+        "pinCode": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "Admin",
+            "Super Admin"
+          ]
+        }
+      },
+      "required": [
+        "nameUser",
+        "pinCode"
+      ]
+    },
+    "History": {
+      "title": "History",
+      "description": "History of modifications and rollbacks",
+      "type": "object",
+      "properties": {
+        "nom": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "details": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "previousState": {
+          "type": "object"
+        },
+        "newState": {
+          "type": "object"
+        },
+        "isReverted": {
+          "type": "boolean"
+        },
+        "revertedAt": {
+          "type": "string"
+        },
+        "revertedBy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "nom",
+        "date",
+        "action",
+        "details"
+      ]
+    },
+    "AgentScheduleHistory": {
+      "title": "AgentScheduleHistory",
+      "description": "Historical timeline of agent shifts and work days",
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "type": "string"
+        },
+        "effective_from": {
+          "type": "string"
+        },
+        "heure_debut": {
+          "type": "string"
+        },
+        "heure_fin": {
+          "type": "string"
+        },
+        "jours_travailles": {
+          "type": "array"
+        },
+        "created_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent_id",
+        "effective_from",
+        "heure_debut",
+        "heure_fin"
+      ]
+    }
+  },
+  "firestore": {
+    "/applications/{applicationId}": {
+      "schema": {
+        "$ref": "#/entities/Application"
+      },
+      "description": "Stores all the job application submissions"
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/Admin"
+      },
+      "description": "Stores authorized admin profiles"
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": {
+        "$ref": "#/entities/Testimonial"
+      },
+      "description": "Stores client testimonials"
+    },
+    "/contacts/{contactId}": {
+      "schema": {
+        "$ref": "#/entities/Contact"
+      },
+      "description": "Stores user contact messages"
+    },
+    "/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/Project"
+      },
+      "description": "Stores all the projects"
+    },
+    "/credentials/{credentialId}": {
+      "schema": {
+        "$ref": "#/entities/Credential"
+      },
+      "description": "Stores PIN codes"
+    },
+    "/history/{historyId}": {
+      "schema": {
+        "$ref": "#/entities/History"
+      },
+      "description": "Stores edit history"
+    },
+    "/agent_schedule_history/{historyId}": {
+      "schema": {
+        "$ref": "#/entities/AgentScheduleHistory"
+      },
+      "description": "Stores historical agent schedule revisions"
+    }
+  }
+}
