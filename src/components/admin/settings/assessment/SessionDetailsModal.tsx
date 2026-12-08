@@ -1,7 +1,7 @@
 // src/components/admin/settings/assessment/SessionDetailsModal.tsx
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Award, Clock, AlertTriangle, Loader2 } from 'lucide-react';
+import { X, Award, AlertTriangle, Loader2, History, TrendingUp } from 'lucide-react';
 import { assessmentService } from '../../../../services/assessmentService';
 import {
   AssessmentSessionWithEmployee,
@@ -22,20 +22,33 @@ interface Props {
 export function SessionDetailsModal({ session, isFr, onClose }: Props) {
   const [attempts, setAttempts] = useState<AssessmentAttempt[]>([]);
   const [violations, setViolations] = useState<AssessmentViolation[]>([]);
+  const [fullHistory, setFullHistory] = useState<{
+    sessions: AssessmentSessionWithEmployee[];
+    attempts: AssessmentAttempt[];
+  }>({ sessions: [], attempts: [] });
   const [loading, setLoading] = useState(true);
+  const [loadingHistory, setLoadingHistory] = useState(true);
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
+      setLoadingHistory(true);
       try {
-        const [a, v] = await Promise.all([
+        const [a, v, hist] = await Promise.all([
           assessmentService.getAttemptsBySession(session.id),
           assessmentService.getViolationsBySession(session.id),
+          assessmentService.getCandidateFullHistory({
+            email: getCandidateDisplayEmail(session),
+            phone: getCandidateDisplayPhone(session),
+            excludeSessionId: session.id,
+          }),
         ]);
         setAttempts(a);
         setViolations(v);
+        setFullHistory(hist);
       } finally {
         setLoading(false);
+        setLoadingHistory(false);
       }
     };
     load();
@@ -171,26 +184,206 @@ export function SessionDetailsModal({ session, isFr, onClose }: Props) {
             </div>
           </div>
 
-          {/* Historique tentatives */}
-          {loading ? (
-            <div className="py-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-[#FC9905]" /></div>
-          ) : attempts.length > 0 && (
+          {/* ============================================================
+              FULL ASSESSMENT HISTORY — Toutes les tentatives du candidat
+          ============================================================ */}
+          {loading || loadingHistory ? (
+            <div className="py-6 flex justify-center">
+              <Loader2 className="w-5 h-5 animate-spin text-[#FC9905]" />
+            </div>
+          ) : (
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-[#FC9905]" />
-                {isFr ? 'Tentatives précédentes' : 'Previous attempts'}
+                <History className="w-3.5 h-3.5 text-[#110195]" />
+                Full Assessment History ({(() => {
+                  // Count: current session (1) + previous attempts (attempts.length) + other sessions (fullHistory.sessions.length)
+                  const otherSessionsCompleted = fullHistory.sessions.filter(s => s.status === 'completed').length;
+                  const currentCompleted = session.status === 'completed' ? 1 : 0;
+                  return currentCompleted + attempts.length + otherSessionsCompleted;
+                })()})
               </h4>
-              <div className="space-y-1.5">
-                {attempts.map((a) => (
-                  <div key={a.id} className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                      {isFr ? 'Tentative' : 'Attempt'} #{a.attempt_number}
-                    </span>
-                    <span className="text-sm font-bold text-gray-900 dark:text-white">
-                      {a.score_total}/{ASSESSMENT_CONFIG.maxScores.total}
+
+              {/* Current session as first entry */}
+              <div className="space-y-2">
+                {/* Current session row */}
+                <div className={`p-3 rounded-xl border-2 ${
+                  isPassed
+                    ? 'bg-emerald-50/50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                    : 'bg-amber-50/50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                }`}>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#110195] text-white">
+                        CURRENT
+                      </span>
+                      <span className="text-xs font-bold text-gray-900 dark:text-white">
+                        Attempt #{session.attempt_number}
+                      </span>
+                    </div>
+                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                      isPassed
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-amber-500 text-white'
+                    }`}>
+                      {isPassed ? 'PASSED' : 'NOT PASSED'}
                     </span>
                   </div>
-                ))}
+                  <div className="grid grid-cols-4 gap-2 text-center">
+                    <div>
+                      <div className="text-[9px] text-gray-500 uppercase">Grammar</div>
+                      <div className="text-xs font-bold text-gray-900 dark:text-white">{session.score_grammar}/{session.max_grammar}</div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] text-gray-500 uppercase">Reading</div>
+                      <div className="text-xs font-bold text-gray-900 dark:text-white">{session.score_reading}/{session.max_reading}</div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] text-gray-500 uppercase">Typing</div>
+                      <div className="text-xs font-bold text-gray-900 dark:text-white">{session.score_typing}/{session.max_typing}</div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] text-gray-500 uppercase">Total</div>
+                      <div className={`text-xs font-black ${isPassed ? 'text-emerald-600' : 'text-amber-600'}`}>
+                        {session.score_total}/{session.max_total}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-[9px] text-gray-400 text-right mt-1">
+                    {session.completed_at
+                      ? new Date(session.completed_at).toLocaleString(isFr ? 'fr-FR' : 'en-US')
+                      : '—'}
+                  </div>
+                </div>
+
+                {/* Previous attempts (from same session) */}
+                {attempts.length > 0 && attempts.map((a) => {
+                  const aPct = ASSESSMENT_CONFIG.maxScores.total > 0
+                    ? Math.round((a.score_total / ASSESSMENT_CONFIG.maxScores.total) * 100)
+                    : 0;
+                  const aPassed = aPct >= ASSESSMENT_CONFIG.passThresholdPercent;
+                  return (
+                    <div
+                      key={a.id}
+                      className={`p-3 rounded-xl border ${
+                        aPassed
+                          ? 'bg-emerald-50/30 border-emerald-200 dark:bg-emerald-950/10 dark:border-emerald-800/60'
+                          : 'bg-amber-50/30 border-amber-200 dark:bg-amber-950/10 dark:border-amber-800/60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                            PREVIOUS
+                          </span>
+                          <span className="text-xs font-bold text-gray-900 dark:text-white">
+                            Attempt #{a.attempt_number}
+                          </span>
+                        </div>
+                        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                          aPassed
+                            ? 'bg-emerald-200 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                            : 'bg-amber-200 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
+                        }`}>
+                          {aPassed ? 'PASSED' : 'NOT PASSED'}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-2 text-center">
+                        <div>
+                          <div className="text-[9px] text-gray-500 uppercase">Grammar</div>
+                          <div className="text-xs font-bold text-gray-900 dark:text-white">{a.score_grammar}</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-gray-500 uppercase">Reading</div>
+                          <div className="text-xs font-bold text-gray-900 dark:text-white">{a.score_reading}</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-gray-500 uppercase">Typing</div>
+                          <div className="text-xs font-bold text-gray-900 dark:text-white">{a.score_typing}</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-gray-500 uppercase">Total</div>
+                          <div className={`text-xs font-black ${aPassed ? 'text-emerald-600' : 'text-amber-600'}`}>
+                            {a.score_total}/{ASSESSMENT_CONFIG.maxScores.total}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-[9px] text-gray-400 text-right mt-1">
+                        {a.completed_at
+                          ? new Date(a.completed_at).toLocaleString(isFr ? 'fr-FR' : 'en-US')
+                          : a.created_at
+                          ? new Date(a.created_at).toLocaleString(isFr ? 'fr-FR' : 'en-US')
+                          : '—'}
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Other sessions (legacy, before anti-duplicate) */}
+                {fullHistory.sessions.length > 0 && fullHistory.sessions.map((s) => {
+                  const sPct = s.max_total > 0 ? Math.round((s.score_total / s.max_total) * 100) : 0;
+                  const sPassed = sPct >= ASSESSMENT_CONFIG.passThresholdPercent;
+                  return (
+                    <div
+                      key={s.id}
+                      className={`p-3 rounded-xl border ${
+                        sPassed
+                          ? 'bg-emerald-50/30 border-emerald-200 dark:bg-emerald-950/10 dark:border-emerald-800/60'
+                          : 'bg-amber-50/30 border-amber-200 dark:bg-amber-950/10 dark:border-amber-800/60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                            LEGACY
+                          </span>
+                          <span className="text-xs font-bold text-gray-900 dark:text-white font-mono truncate max-w-[150px]">
+                            {s.slug}
+                          </span>
+                        </div>
+                        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                          sPassed
+                            ? 'bg-emerald-200 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                            : 'bg-amber-200 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
+                        }`}>
+                          {s.status === 'completed' ? (sPassed ? 'PASSED' : 'NOT PASSED') : s.status.toUpperCase()}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-2 text-center">
+                        <div>
+                          <div className="text-[9px] text-gray-500 uppercase">Grammar</div>
+                          <div className="text-xs font-bold text-gray-900 dark:text-white">{s.score_grammar}/{s.max_grammar}</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-gray-500 uppercase">Reading</div>
+                          <div className="text-xs font-bold text-gray-900 dark:text-white">{s.score_reading}/{s.max_reading}</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-gray-500 uppercase">Typing</div>
+                          <div className="text-xs font-bold text-gray-900 dark:text-white">{s.score_typing}/{s.max_typing}</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-gray-500 uppercase">Total</div>
+                          <div className={`text-xs font-black ${sPassed ? 'text-emerald-600' : 'text-amber-600'}`}>
+                            {s.score_total}/{s.max_total}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-[9px] text-gray-400 text-right mt-1">
+                        {s.completed_at
+                          ? new Date(s.completed_at).toLocaleString(isFr ? 'fr-FR' : 'en-US')
+                          : new Date(s.created_at).toLocaleString(isFr ? 'fr-FR' : 'en-US')}
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Empty state */}
+                {attempts.length === 0 && fullHistory.sessions.length === 0 && (
+                  <div className="p-4 text-center text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/40 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+                    <TrendingUp className="w-6 h-6 mx-auto mb-1 text-gray-400" />
+                    This is the candidate's first attempt.
+                  </div>
+                )}
               </div>
             </div>
           )}

@@ -11,7 +11,6 @@ import LinksTab from '../../components/admin/settings/LinksTab';
 import HistoryTab from '../../components/admin/settings/HistoryTab';
 import PinTab from '../../components/admin/settings/PinTab';
 import AdminTab from '../../components/admin/settings/AdminTab';
-import AssessmentTab from '../../components/admin/settings/AssessmentTab';
 import { MESSAGES } from '../../utils/messages';
 import { getUserFriendlyErrorMessage } from '../../utils/errorHandler';
 import { useLanguage } from '../../LanguageContext';
@@ -27,12 +26,12 @@ export default function SettingsPage() {
 
   const [adminsList, setAdminsList] = useState<Admin[]>([]);
   const [activeTab, setActiveTab] = useState<RegisterSettingsTab>(() => {
-    if (tabParam === 'history' || tabParam === 'pin' || tabParam === 'admin' || tabParam === 'links' || tabParam === 'employee' || tabParam === 'assessment') {
+    if (tabParam === 'history' || tabParam === 'pin' || tabParam === 'admin' || tabParam === 'links' || tabParam === 'employee') {
       return tabParam;
     }
     try {
       const saved = localStorage.getItem('register_settings_active_tab');
-      if (saved && ['employee', 'links', 'history', 'pin', 'admin', 'assessment'].includes(saved)) {
+      if (saved && ['employee', 'links', 'history', 'pin', 'admin'].includes(saved)) {
         return saved as RegisterSettingsTab;
       }
     } catch {}
@@ -76,7 +75,7 @@ export default function SettingsPage() {
   };
 
   useEffect(() => {
-    if (tabParam === 'employee' || tabParam === 'links' || tabParam === 'history' || tabParam === 'pin' || tabParam === 'admin' || tabParam === 'assessment') {
+    if (tabParam === 'employee' || tabParam === 'links' || tabParam === 'history' || tabParam === 'pin' || tabParam === 'admin') {
       setActiveTab(tabParam);
     }
   }, [tabParam]);
@@ -273,7 +272,6 @@ export default function SettingsPage() {
                      activeTab === 'links' ? (isFR ? '🔗 Liens' : '🔗 Form Links') :
                      activeTab === 'history' ? (isFR ? '📜 Historique' : '📜 Audit Logs') :
                      activeTab === 'pin' ? (isFR ? '🔐 Code PIN' : '🔐 PIN Code') :
-                     activeTab === 'assessment' ? (isFR ? '📝 Évaluations' : '📝 Assessments') :
                      (isFR ? '🛡️ Administrateurs' : '🛡️ Admin Accounts')}
                   </span>
                 </h1>
@@ -316,7 +314,6 @@ export default function SettingsPage() {
                     )
                   )}
                   {activeTab === 'admin' && <AdminTab adminEmail={admin?.email} />}
-                  {activeTab === 'assessment' && <AssessmentTab />}
                 </motion.div>
               </AnimatePresence>
             </div>

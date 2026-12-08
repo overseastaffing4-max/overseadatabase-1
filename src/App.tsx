@@ -36,6 +36,8 @@ const FormMedical = lazy(() => import("./pages/FormMedical"));
 const CompleteEmployeeForm = lazy(() => import("./pages/CompleteEmployeeForm"));
 const AssessmentStartPage = lazy(() => import("./pages/AssessmentStartPage"));
 const AssessmentCandidatePage = lazy(() => import("./pages/AssessmentCandidatePage"));
+const AssessmentAdminPage = lazy(() => import("./pages/AssessmentAdminPage"));
+const AssessmentAuthGuard = lazy(() => import("./components/admin/assessment/AssessmentAuthGuard"));
 
 function PageLoader() {
   return (
@@ -91,6 +93,7 @@ export default function App() {
             <Route path="/completform/:employeeParam" element={<CompleteEmployeeForm />} />
             <Route path="/completform" element={<CompleteEmployeeForm />} />
             <Route path="/assessment" element={<AssessmentStartPage />} />
+            <Route path="/assessment/settings" element={<AssessmentAuthGuard><AssessmentAdminPage /></AssessmentAuthGuard>} />
             <Route path="/assessment/:slug" element={<AssessmentCandidatePage />} />
             <Route path="/attendance" element={<AgentAttendanceSheet />} />
             <Route

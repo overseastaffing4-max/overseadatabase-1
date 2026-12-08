@@ -1,7 +1,7 @@
 // src/components/admin/settings/SettingsSidebar.tsx
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { User, History, Lock, ArrowLeft, ShieldCheck, ChevronRight, Settings, Shield, Link2, ClipboardCheck } from 'lucide-react';
+import { User, History, Lock, ArrowLeft, ShieldCheck, ChevronRight, Settings, Shield, Link2 } from 'lucide-react';
 import { RegisterSettingsTab } from '../../../types/registerSettings';
 import { useLanguage } from '../../../LanguageContext';
 import LanguageToggle from '../../common/LanguageToggle';
@@ -59,13 +59,6 @@ export function SettingsSidebar({
       subtitle: language === 'FR' ? 'Comptes administrateurs Supabase' : 'Supabase admin accounts & roles',
       icon: Shield,
       color: 'text-indigo-600 dark:text-indigo-400',
-    },
-    {
-      id: 'assessment' as RegisterSettingsTab,
-      label: 'Assessments',
-      subtitle: language === 'FR' ? 'Tests candidats (Grammar, Reading, Typing)' : 'Candidate tests (Grammar, Reading, Typing)',
-      icon: ClipboardCheck,
-      color: 'text-[#FC9905]',
     },
   ];
 

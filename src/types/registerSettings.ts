@@ -1,6 +1,6 @@
 // src/types/registerSettings.ts
 
-export type RegisterSettingsTab = 'employee' | 'history' | 'pin' | 'admin' | 'links' | 'assessment';
+export type RegisterSettingsTab = 'employee' | 'history' | 'pin' | 'admin' | 'links';
 
 export interface RegisterHistoryItem {
   id: string;

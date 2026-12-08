@@ -627,6 +627,67 @@ export const assessmentService = {
     return data || [];
   },
 
+  async getCandidateFullHistory(params: {
+    email: string | null;
+    phone: string | null;
+    excludeSessionId?: string;
+  }): Promise<{
+    sessions: AssessmentSessionWithEmployee[];
+    attempts: AssessmentAttempt[];
+  }> {
+    const normEmail = (params.email || '').trim().toLowerCase();
+    const normPhone = (params.phone || '').replace(/[\s\-\(\)\.\+]/g, '');
+
+    if (!normEmail && !normPhone) {
+      return { sessions: [], attempts: [] };
+    }
+
+    // 1. Fetch all sessions for this candidate (by email OR phone)
+    const query = supabase
+      .from('assessment_sessions')
+      .select(`
+        *,
+        employee:user_information!employee_id (id, first_name, last_name, email, status, photo_url)
+      `)
+      .is('employee_id', null)
+      .order('created_at', { ascending: false });
+
+    // We fetch all candidate sessions then filter in JS (normEmail/normPhone)
+    const { data: rawSessions, error: sessErr } = await query;
+    if (sessErr) {
+      console.warn('getCandidateFullHistory sessions error:', sessErr);
+      return { sessions: [], attempts: [] };
+    }
+
+    const sessions = (rawSessions || []).filter((s: any) => {
+      if (params.excludeSessionId && s.id === params.excludeSessionId) return false;
+      const sEmail = (s.candidate_email || '').trim().toLowerCase();
+      const sPhone = (s.candidate_phone || '').replace(/[\s\-\(\)\.\+]/g, '');
+      return (normEmail && sEmail === normEmail) || (normPhone && sPhone === normPhone);
+    }) as AssessmentSessionWithEmployee[];
+
+    // 2. Fetch all attempts for these sessions
+    if (sessions.length === 0) {
+      return { sessions: [], attempts: [] };
+    }
+
+    const sessionIds = sessions.map(s => s.id);
+    const { data: attemptsData, error: attErr } = await supabase
+      .from('assessment_attempts')
+      .select('*')
+      .in('session_id', sessionIds)
+      .order('created_at', { ascending: false });
+
+    if (attErr) {
+      console.warn('getCandidateFullHistory attempts error:', attErr);
+    }
+
+    return {
+      sessions,
+      attempts: (attemptsData || []) as AssessmentAttempt[],
+    };
+  },
+
   async submitAnswers(sessionId: string, answers: Record<string, any>): Promise<{
     score_grammar: number; score_reading: number; score_typing: number; score_total: number;
   }> {

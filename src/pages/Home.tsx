@@ -5,6 +5,7 @@ import {
   CalendarCheck, 
   Users, 
   FileCheck2, 
+  ClipboardCheck,
   ArrowRight,
   Building2,
   Sun,
@@ -91,6 +92,16 @@ export default function Home() {
       badge: 'Quality Sheets',
       buttonText: 'Access',
     },
+    {
+      id: 'assessment',
+      to: '/assessment/settings',
+      icon: ClipboardCheck,
+      title: 'Assessment',
+      subtitle: 'Candidate Tests',
+      description: 'Manage candidate assessments, test links, scores, and evaluation questions.',
+      badge: 'Candidate Tests',
+      buttonText: 'Access',
+    },
   ];
 
   return (
@@ -146,8 +157,8 @@ export default function Home() {
             </p>
           </div>
 
-          {/* 4 Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto w-full">
+          {/* 5 Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 max-w-7xl mx-auto w-full">
             {modules.map((mod) => {
               const Icon = mod.icon;
               return (
@@ -208,6 +219,8 @@ export default function Home() {
             <Link to="/admin/register" className="hover:text-gray-900 dark:hover:text-white transition-colors">Register</Link>
             <span>·</span>
             <Link to="/followup" className="hover:text-gray-900 dark:hover:text-white transition-colors">Follow-up</Link>
+            <span>·</span>
+            <Link to="/assessment/settings" className="hover:text-gray-900 dark:hover:text-white transition-colors">Assessment</Link>
           </div>
         </div>
       </footer>
