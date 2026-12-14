@@ -1,8 +1,8 @@
 // src/components/admin/settings/AssessmentTab.tsx
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  ClipboardCheck, Search, RefreshCw, Loader2, AlertCircle,
-  Eye, RotateCcw, Ban, CheckCircle2, Trash2, Copy, ExternalLink, Settings,
+  ClipboardCheck, Plus, Search, RefreshCw, Loader2, AlertCircle,
+  Eye, RotateCcw, Ban, CheckCircle2, Trash2, Copy, ExternalLink,
 } from 'lucide-react';
 import { useLanguage } from '../../../LanguageContext';
 import { Link } from 'react-router-dom';
@@ -11,14 +11,11 @@ import {
   AssessmentSessionWithEmployee,
   AssessmentStats,
   ASSESSMENT_CONFIG,
-  getCandidateDisplayName,
-  getCandidateDisplayEmail,
-  getCandidateDisplayPhone,
 } from '../../../types/assessment';
 import { AssessmentStatsCards } from './assessment/AssessmentStatsCards';
+import { CreateSessionModal } from './assessment/CreateSessionModal';
 import { SessionDetailsModal } from './assessment/SessionDetailsModal';
 import { DisableSessionConfirmModal } from './assessment/DisableSessionConfirmModal';
-import { AssessmentSettingsModal } from './assessment/AssessmentSettingsModal';
 
 export default function AssessmentTab() {
   const { language } = useLanguage();
@@ -34,8 +31,8 @@ export default function AssessmentTab() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [viewingSession, setViewingSession] = useState<AssessmentSessionWithEmployee | null>(null);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [disablingSession, setDisablingSession] = useState<AssessmentSessionWithEmployee | null>(null);
   const [restartingSession, setRestartingSession] = useState<AssessmentSessionWithEmployee | null>(null);
   const [deletingSession, setDeletingSession] = useState<AssessmentSessionWithEmployee | null>(null);
@@ -68,10 +65,10 @@ export default function AssessmentTab() {
   const filteredSessions = useMemo(() => {
     return sessions.filter(s => {
       const q = normalizeString(searchQuery);
-      const matchesSearch = !q ||
-        normalizeString(getCandidateDisplayName(s)).includes(q) ||
-        normalizeString(getCandidateDisplayEmail(s)).includes(q) ||
-        normalizeString(getCandidateDisplayPhone(s)).includes(q) ||
+      const matchesSearch = !q || 
+        normalizeString(s.employee?.first_name).includes(q) ||
+        normalizeString(s.employee?.last_name).includes(q) ||
+        normalizeString(s.employee?.email).includes(q) ||
         normalizeString(s.slug).includes(q);
       const matchesStatus = statusFilter === 'all' || s.status === statusFilter;
       return matchesSearch && matchesStatus;
@@ -175,19 +172,11 @@ export default function AssessmentTab() {
           </h1>
           <p className="text-xs text-gray-500 mt-1">
             {isFr
-              ? 'Suivi des évaluations passées via le formulaire public (/assessment). Grammar, Reading, Typing.'
-              : 'Track candidate assessments submitted via /assessment. Grammar, Reading, Typing.'}
+              ? 'Créez des sessions d\'évaluation pour vos candidats. Grammar, Reading, Typing.'
+              : 'Create assessment sessions for candidates. Grammar, Reading, Typing.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => setIsSettingsOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#110195] hover:bg-[#0d017a] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
-            title={isFr ? 'Configurer les évaluations' : 'Configure assessments'}
-          >
-            <Settings className="w-4 h-4" />
-            {isFr ? 'Configurer' : 'Configure'}
-          </button>
           <button
             onClick={fetchData}
             disabled={loading}
@@ -195,6 +184,13 @@ export default function AssessmentTab() {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#FC9905]' : ''}`} />
             {isFr ? 'Actualiser' : 'Refresh'}
+          </button>
+          <button
+            onClick={() => setIsCreateOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FC9905] hover:bg-orange-600 text-white text-xs font-bold shadow-md transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            {isFr ? 'Nouvelle Session' : 'New Session'}
           </button>
         </div>
       </div>
@@ -240,9 +236,7 @@ export default function AssessmentTab() {
               {isFr ? 'Aucune session d\'évaluation' : 'No assessment sessions'}
             </p>
             <p className="text-xs text-gray-500 mt-1">
-              {isFr
-                ? 'Les sessions créées par les candidats sur /assessment apparaîtront ici.'
-                : 'Sessions created by candidates on /assessment will appear here.'}
+              {isFr ? 'Cliquez sur "Nouvelle Session" pour commencer.' : 'Click "New Session" to start.'}
             </p>
           </div>
         ) : (
@@ -261,9 +255,9 @@ export default function AssessmentTab() {
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {filteredSessions.map((s) => {
-                  const empName = getCandidateDisplayName(s);
-                  const empEmail = getCandidateDisplayEmail(s);
-                  const empPhone = getCandidateDisplayPhone(s);
+                  const empName = s.employee
+                    ? `${s.employee.first_name || ''} ${s.employee.last_name || ''}`.trim()
+                    : 'N/A';
                   const pct = s.max_total > 0 ? Math.round((s.score_total / s.max_total) * 100) : 0;
                   const isPassed = pct >= ASSESSMENT_CONFIG.passThresholdPercent;
 
@@ -280,10 +274,7 @@ export default function AssessmentTab() {
                           </div>
                           <div className="min-w-0">
                             <div className="font-semibold text-gray-900 dark:text-white text-xs truncate">{empName}</div>
-                            <div className="text-[10px] text-gray-500 truncate">
-                              {empEmail || '—'}
-                              {empPhone && <span className="ml-1.5">• {empPhone}</span>}
-                            </div>
+                            <div className="text-[10px] text-gray-500 truncate">{s.employee?.email || '—'}</div>
                           </div>
                         </div>
                       </td>
@@ -384,6 +375,18 @@ export default function AssessmentTab() {
       </div>
 
       {/* Modals */}
+      {isCreateOpen && (
+        <CreateSessionModal
+          isFr={isFr}
+          onClose={() => setIsCreateOpen(false)}
+          onSuccess={() => {
+            setIsCreateOpen(false);
+            fetchData();
+            showToast('success', isFr ? 'Session créée avec succès' : 'Session created successfully');
+          }}
+        />
+      )}
+
       {viewingSession && (
         <SessionDetailsModal
           session={viewingSession}
@@ -422,17 +425,6 @@ export default function AssessmentTab() {
           onClose={() => setDeletingSession(null)}
           onConfirm={() => handleDelete(deletingSession)}
           loading={actionLoading === deletingSession.id}
-        />
-      )}
-
-      {isSettingsOpen && (
-        <AssessmentSettingsModal
-          isFr={isFr}
-          onClose={() => setIsSettingsOpen(false)}
-          onSaved={() => {
-            showToast('success', isFr ? 'Configuration enregistrée !' : 'Configuration saved!');
-            fetchData();
-          }}
         />
       )}
     </div>

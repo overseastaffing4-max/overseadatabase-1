@@ -169,6 +169,52 @@ export const documentService = {
   },
 
   /**
+   * Update an existing document record in user_documents table
+   */
+  async updateDocument(id: string, updates: Partial<AddDocumentData>): Promise<UserDocument> {
+    const payload: Record<string, any> = {};
+    if (updates.document_name !== undefined) payload.document_name = updates.document_name;
+    if (updates.document_type !== undefined) payload.document_type = updates.document_type;
+    if (updates.file_url !== undefined) {
+      payload.file_url = updates.file_url;
+      payload.document_url = updates.file_url;
+    }
+    if (updates.file_size !== undefined) payload.file_size = updates.file_size;
+    if (updates.file_type !== undefined) payload.file_type = updates.file_type;
+    if (updates.issue_date !== undefined) payload.issue_date = updates.issue_date || null;
+    if (updates.expiry_date !== undefined) payload.expiry_date = updates.expiry_date || null;
+    if (updates.is_verified !== undefined) payload.is_verified = !!updates.is_verified;
+    if (updates.notes !== undefined) payload.notes = updates.notes || null;
+
+    const { data, error } = await supabase
+      .from('user_documents')
+      .update(payload)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) {
+      // Fallback if schema doesn't have newer columns
+      const fallbackPayload: Record<string, any> = {};
+      if (updates.document_name !== undefined) fallbackPayload.document_name = updates.document_name;
+      if (updates.file_url !== undefined) {
+        fallbackPayload.file_url = updates.file_url;
+        fallbackPayload.document_url = updates.file_url;
+      }
+      const { data: fallbackData, error: fallbackError } = await supabase
+        .from('user_documents')
+        .update(fallbackPayload)
+        .eq('id', id)
+        .select()
+        .single();
+      if (fallbackError) throw fallbackError;
+      return fallbackData;
+    }
+
+    return data;
+  },
+
+  /**
    * Delete a document
    */
   async deleteDocument(id: string, filePath?: string): Promise<void> {

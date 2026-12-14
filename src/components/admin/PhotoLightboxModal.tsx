@@ -1,6 +1,7 @@
 // src/components/admin/PhotoLightboxModal.tsx
 import React, { useEffect, useState } from 'react';
-import { X, Download, ZoomIn, Loader2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { X, Download, ZoomIn, Loader2, FileText } from 'lucide-react';
 import { getCroppedPortraitBlob } from '../../utils/photoCrop';
 
 interface PhotoLightboxModalProps {
@@ -31,6 +32,13 @@ export default function PhotoLightboxModal({
 
   if (!isOpen || !imageUrl) return null;
 
+  const isPdf = Boolean(
+    imageUrl && (
+      imageUrl.toLowerCase().includes('.pdf') ||
+      imageUrl.toLowerCase().startsWith('data:application/pdf')
+    )
+  );
+
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
     setDownloading(true);
@@ -42,7 +50,7 @@ export default function PhotoLightboxModal({
         title.toLowerCase().includes('nif');
 
       let blob: Blob | null = null;
-      if (!isIdCard) {
+      if (!isIdCard && !isPdf) {
         blob = await getCroppedPortraitBlob(imageUrl, 0.8, 800, 1000);
       }
 
@@ -57,9 +65,9 @@ export default function PhotoLightboxModal({
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = downloadFileName.endsWith('.jpg') || downloadFileName.endsWith('.png') || downloadFileName.endsWith('.jpeg')
+        link.download = downloadFileName.endsWith('.jpg') || downloadFileName.endsWith('.png') || downloadFileName.endsWith('.jpeg') || downloadFileName.endsWith('.pdf')
           ? downloadFileName
-          : `${downloadFileName}.jpg`;
+          : isPdf ? `${downloadFileName}.pdf` : `${downloadFileName}.jpg`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -83,13 +91,13 @@ export default function PhotoLightboxModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 md:p-6 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative max-w-2xl w-full bg-white dark:bg-gray-900 rounded-3xl overflow-hidden shadow-2xl border border-white/20 flex flex-col max-h-[90vh]"
+        className="relative max-w-3xl w-full bg-white dark:bg-gray-900 rounded-3xl overflow-hidden shadow-2xl border border-white/20 flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -128,13 +136,21 @@ export default function PhotoLightboxModal({
           </div>
         </div>
 
-        {/* Image Container */}
-        <div className="relative flex-1 flex items-center justify-center p-4 sm:p-6 bg-gray-950 overflow-auto">
-          <img
-            src={imageUrl}
-            alt={title}
-            className="max-h-[65vh] max-w-full object-contain rounded-xl shadow-lg border border-white/10 select-none"
-          />
+        {/* Image / Document Container */}
+        <div className="relative flex-1 flex items-center justify-center p-3 sm:p-5 bg-gray-950 overflow-auto min-h-[300px]">
+          {isPdf ? (
+            <iframe
+              src={imageUrl}
+              title={title}
+              className="w-full h-[68vh] rounded-xl shadow-lg border border-white/10 bg-white"
+            />
+          ) : (
+            <img
+              src={imageUrl}
+              alt={title}
+              className="max-h-[68vh] max-w-full object-contain rounded-xl shadow-lg border border-white/10 select-none"
+            />
+          )}
         </div>
 
         {/* Footer */}
@@ -150,6 +166,7 @@ export default function PhotoLightboxModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

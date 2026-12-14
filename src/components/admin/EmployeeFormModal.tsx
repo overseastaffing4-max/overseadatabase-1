@@ -34,9 +34,13 @@ import {
   MessageSquare,
   Eye,
   Plus,
+  Download,
+  Edit2,
+  FolderKanban,
+  FileCheck,
 } from 'lucide-react';
 
-import { UserInformation, UserProject } from '../../types/userInformation';
+import { UserInformation, UserProject, UserDocument } from '../../types/userInformation';
 import { userInformationService } from '../../services/userInformationService';
 import { documentService } from '../../services/documentService';
 import { userProjectService } from '../../services/userProjectService';
@@ -414,6 +418,7 @@ export default function EmployeeFormModal({
   const [isPhotoLightboxOpen, setIsPhotoLightboxOpen] = useState(false);
   const [lightboxImageUrl, setLightboxImageUrl] = useState<string | null>(null);
   const [lightboxTitle, setLightboxTitle] = useState<string>('Employee Photo');
+  const [lightboxFileName, setLightboxFileName] = useState<string>('photo_employee.jpg');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -437,6 +442,36 @@ export default function EmployeeFormModal({
   const [isIdLightboxOpen, setIsIdLightboxOpen] = useState(false);
   const [uploadingIdCard, setUploadingIdCard] = useState(false);
   const idFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Documents state for editing employee documents
+  const [documents, setDocuments] = useState<UserDocument[]>([]);
+  const [loadingDocuments, setLoadingDocuments] = useState<boolean>(false);
+  const [documentSuccessMsg, setDocumentSuccessMsg] = useState<string | null>(null);
+  const [documentErrorMsg, setDocumentErrorMsg] = useState<string | null>(null);
+
+  // Add Document Modal state
+  const [isAddDocModalOpen, setIsAddDocModalOpen] = useState<boolean>(false);
+  const [newDocFile, setNewDocFile] = useState<File | null>(null);
+  const [newDocName, setNewDocName] = useState<string>('');
+  const [newDocType, setNewDocType] = useState<string>('Contrat de travail');
+  const [newDocIssueDate, setNewDocIssueDate] = useState<string>('');
+  const [newDocExpiryDate, setNewDocExpiryDate] = useState<string>('');
+  const [newDocNotes, setNewDocNotes] = useState<string>('');
+  const [uploadingDoc, setUploadingDoc] = useState<boolean>(false);
+
+  // Edit Document Modal state
+  const [editingDoc, setEditingDoc] = useState<UserDocument | null>(null);
+  const [editDocName, setEditDocName] = useState<string>('');
+  const [editDocType, setEditDocType] = useState<string>('Contrat de travail');
+  const [editDocIssueDate, setEditDocIssueDate] = useState<string>('');
+  const [editDocExpiryDate, setEditDocExpiryDate] = useState<string>('');
+  const [editDocNotes, setEditDocNotes] = useState<string>('');
+  const [editDocFile, setEditDocFile] = useState<File | null>(null);
+  const [savingDocEdit, setSavingDocEdit] = useState<boolean>(false);
+
+  // Delete Document Modal state
+  const [deletingDoc, setDeletingDoc] = useState<UserDocument | null>(null);
+  const [deletingDocLoading, setDeletingDocLoading] = useState<boolean>(false);
 
   useEffect(() => {
     if (initialData) {
@@ -513,26 +548,41 @@ export default function EmployeeFormModal({
       }
 
       // Load ID card photo if available in initialData or fetch from user_documents
-      if (initialData.id_url) {
-        setIdPhotoUrl(initialData.id_url);
-      } else if (initialData.id) {
+      const directIdUrl = initialData.id_url || (initialData as any).id_photo_url || (initialData as any).idCardUrl || null;
+      if (directIdUrl) {
+        setIdPhotoUrl(directIdUrl);
+      }
+
+      // Load documents if editing existing employee
+      if (initialData.id) {
+        setLoadingDocuments(true);
         documentService
           .getDocumentsByUserId(initialData.id)
           .then((docs) => {
-            const idDoc = docs.find(
-              (d) =>
-                (d.document_type && /id|cin|nif|pièce|identit/i.test(d.document_type)) ||
-                (d.document_name && /id|cin|nif|pièce|identit/i.test(d.document_name))
-            );
-            if (idDoc?.file_url) {
-              setIdPhotoUrl(idDoc.file_url);
-            } else {
-              setIdPhotoUrl(null);
+            const docList = docs || [];
+            setDocuments(docList);
+            if (!directIdUrl) {
+              const idDoc = docList.find(
+                (d) =>
+                  (d.document_type && /id|cin|nif|pièce|identit/i.test(d.document_type)) ||
+                  (d.document_name && /id|cin|nif|pièce|identit/i.test(d.document_name))
+              );
+              if (idDoc?.file_url) {
+                setIdPhotoUrl(idDoc.file_url);
+              } else {
+                setIdPhotoUrl(null);
+              }
             }
           })
-          .catch(() => setIdPhotoUrl(null));
+          .catch((err) => {
+            console.warn('Error loading employee documents:', err);
+            setDocuments([]);
+            if (!directIdUrl) setIdPhotoUrl(null);
+          })
+          .finally(() => setLoadingDocuments(false));
       } else {
-        setIdPhotoUrl(null);
+        setDocuments([]);
+        if (!directIdUrl) setIdPhotoUrl(null);
       }
 
       // Load projects if editing existing employee
@@ -563,6 +613,9 @@ export default function EmployeeFormModal({
       setPhoto2UrlInput('');
       setIdPhotoUrl(null);
       setProjects([]);
+      setDocuments([]);
+      setDocumentSuccessMsg(null);
+      setDocumentErrorMsg(null);
     }
 
     setPhotoFile(undefined);
@@ -844,10 +897,181 @@ export default function EmployeeFormModal({
     setFormData((prev) => ({ ...prev, photo_2_url: null }));
   };
 
-  const openLightbox = (imageUrl: string, title: string) => {
+  const openLightbox = (imageUrl: string, title: string, fileName?: string) => {
     setLightboxImageUrl(imageUrl);
     setLightboxTitle(title);
+    if (fileName) {
+      setLightboxFileName(fileName);
+    } else {
+      const empName = `${formData.first_name || 'employee'}_${formData.last_name || ''}`.trim();
+      setLightboxFileName(`Photo_${empName}.jpg`);
+    }
     setIsPhotoLightboxOpen(true);
+  };
+
+  // Document action handlers
+  const handleViewDoc = (doc: UserDocument) => {
+    const url = doc.file_url || doc.document_url;
+    if (!url) return;
+    const isImageOrPdf = url.match(/\.(jpeg|jpg|png|webp|pdf)($|\?)/i) || 
+      (doc.file_type && /image|pdf/i.test(doc.file_type));
+    if (isImageOrPdf) {
+      openLightbox(url, `${doc.document_name} (${doc.document_type || 'Document'})`, doc.document_name);
+    } else {
+      window.open(url, '_blank');
+    }
+  };
+
+  const handleDownloadDoc = (doc: UserDocument) => {
+    const url = doc.file_url || doc.document_url;
+    if (!url) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.download = doc.document_name || 'document';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleAddDocument = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newDocFile) {
+      setDocumentErrorMsg('Veuillez sélectionner un fichier à téléverser.');
+      return;
+    }
+    if (!newDocName.trim()) {
+      setDocumentErrorMsg('Veuillez indiquer un nom pour le document.');
+      return;
+    }
+    const empId = initialData?.id;
+    if (!empId) {
+      setDocumentErrorMsg("Veuillez d'abord enregistrer l'employé pour pouvoir lui associer des documents.");
+      return;
+    }
+
+    setUploadingDoc(true);
+    setDocumentErrorMsg(null);
+    try {
+      // 1. Upload to storage
+      const { publicUrl } = await documentService.uploadDocument(newDocFile, empId);
+
+      // 2. Insert record in user_documents
+      const added = await documentService.addDocument(empId, {
+        document_name: newDocName.trim(),
+        document_type: newDocType,
+        file_url: publicUrl,
+        file_size: newDocFile.size,
+        file_type: newDocFile.type,
+        issue_date: newDocIssueDate || null,
+        expiry_date: newDocExpiryDate || null,
+        notes: newDocNotes.trim() || null,
+      });
+
+      // If document is ID card, also update idPhotoUrl
+      if (/id|cin|nif|pièce|identit/i.test(newDocType) || /id|cin|nif|pièce|identit/i.test(newDocName)) {
+        setIdPhotoUrl(publicUrl);
+        setFormData((prev) => ({ ...prev, id_url: publicUrl }));
+      }
+
+      setDocuments((prev) => [added, ...prev]);
+      setDocumentSuccessMsg(`Document "${newDocName.trim()}" ajouté avec succès !`);
+      setTimeout(() => setDocumentSuccessMsg(null), 4000);
+
+      // Reset modal state
+      setNewDocFile(null);
+      setNewDocName('');
+      setNewDocType('Contrat de travail');
+      setNewDocIssueDate('');
+      setNewDocExpiryDate('');
+      setNewDocNotes('');
+      setIsAddDocModalOpen(false);
+    } catch (err: any) {
+      console.error('Error adding document:', err);
+      setDocumentErrorMsg(err?.message || "Erreur lors de l'ajout du document.");
+    } finally {
+      setUploadingDoc(false);
+    }
+  };
+
+  const handleSaveDocEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDoc) return;
+    if (!editDocName.trim()) {
+      setDocumentErrorMsg('Le nom du document ne peut pas être vide.');
+      return;
+    }
+
+    setSavingDocEdit(true);
+    setDocumentErrorMsg(null);
+    try {
+      let fileUrl = editingDoc.file_url;
+      let fileSize = editingDoc.file_size;
+      let fileType = editingDoc.file_type;
+
+      // If replacement file was selected
+      if (editDocFile && initialData?.id) {
+        const { publicUrl } = await documentService.uploadDocument(editDocFile, initialData.id);
+        fileUrl = publicUrl;
+        fileSize = editDocFile.size;
+        fileType = editDocFile.type;
+      }
+
+      const updated = await documentService.updateDocument(editingDoc.id, {
+        document_name: editDocName.trim(),
+        document_type: editDocType,
+        file_url: fileUrl,
+        file_size: fileSize || undefined,
+        file_type: fileType || undefined,
+        issue_date: editDocIssueDate || null,
+        expiry_date: editDocExpiryDate || null,
+        notes: editDocNotes.trim() || null,
+      });
+
+      setDocuments((prev) => prev.map((d) => (d.id === editingDoc.id ? { ...d, ...updated } : d)));
+      setDocumentSuccessMsg(`Document "${editDocName.trim()}" mis à jour avec succès !`);
+      setTimeout(() => setDocumentSuccessMsg(null), 4000);
+
+      setEditingDoc(null);
+      setEditDocFile(null);
+    } catch (err: any) {
+      console.error('Error updating document:', err);
+      setDocumentErrorMsg(err?.message || 'Erreur lors de la mise à jour du document.');
+    } finally {
+      setSavingDocEdit(false);
+    }
+  };
+
+  const handleConfirmDeleteDoc = async () => {
+    if (!deletingDoc) return;
+    setDeletingDocLoading(true);
+    setDocumentErrorMsg(null);
+    try {
+      let filePath: string | undefined;
+      const fileUrl = deletingDoc.file_url || deletingDoc.document_url;
+      if (fileUrl) {
+        const parts = fileUrl.split('/agent-documents/');
+        if (parts.length > 1) {
+          filePath = decodeURIComponent(parts[1]);
+        } else {
+          const userParts = fileUrl.split('/user-documents/');
+          if (userParts.length > 1) {
+            filePath = decodeURIComponent(userParts[1]);
+          }
+        }
+      }
+
+      await documentService.deleteDocument(deletingDoc.id, filePath);
+      setDocuments((prev) => prev.filter((d) => d.id !== deletingDoc.id));
+      setDocumentSuccessMsg(`Document "${deletingDoc.document_name}" supprimé avec succès.`);
+      setTimeout(() => setDocumentSuccessMsg(null), 4000);
+      setDeletingDoc(null);
+    } catch (err: any) {
+      console.error('Error deleting document:', err);
+      setDocumentErrorMsg(err?.message || 'Erreur lors de la suppression du document.');
+    } finally {
+      setDeletingDocLoading(false);
+    }
   };
 
   /*
@@ -1760,7 +1984,15 @@ export default function EmployeeFormModal({
                         {idPhotoUrl && (
                           <button
                             type="button"
-                            onClick={() => setIsIdLightboxOpen(true)}
+                            onClick={() => {
+                              const empName = `${formData.first_name || 'employee'}_${formData.last_name || ''}`.trim();
+                              openLightbox(
+                                idPhotoUrl,
+                                `${formData.first_name || ''} ${formData.last_name || ''} - Pièce d'Identité / National ID`,
+                                `ID_${empName}.jpg`
+                              );
+                              setIsIdLightboxOpen(true);
+                            }}
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#110195]/10 text-[#110195] dark:text-[#FC9905] hover:bg-[#110195] hover:text-white border border-[#110195]/20 shadow-2xs transition-all cursor-pointer group"
                             title="Voir et télécharger la photo de la pièce d'identité"
                           >
@@ -2774,6 +3006,261 @@ export default function EmployeeFormModal({
                   </div>
                 </section>
 
+                {/* ==================================================
+                    DOCUMENTS & PIÈCES JUSTIFICATIVES
+                =================================================== */}
+                <section>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-gray-100 dark:border-gray-800">
+                    <SectionHeader
+                      icon={FolderKanban}
+                      title="Documents & Pièces Justificatives"
+                      description="Gérez les contrats, pièces d'identité, CV, certificats et pièces jointes."
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!initialData?.id) {
+                          setDocumentErrorMsg("Veuillez d'abord enregistrer l'employé pour pouvoir lui associer des documents.");
+                          return;
+                        }
+                        setNewDocFile(null);
+                        setNewDocName('');
+                        setNewDocType('Contrat de travail');
+                        setNewDocIssueDate('');
+                        setNewDocExpiryDate('');
+                        setNewDocNotes('');
+                        setDocumentErrorMsg(null);
+                        setIsAddDocModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-white bg-[#110195] hover:bg-[#0d0175] dark:bg-[#FC9905] dark:hover:bg-[#e08804] dark:text-gray-900 rounded-lg shadow-sm transition-all whitespace-nowrap self-start sm:self-auto cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Ajouter un document</span>
+                    </button>
+                  </div>
+
+                  <div className="mt-6 space-y-4">
+                    {documentSuccessMsg && (
+                      <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                        <span>{documentSuccessMsg}</span>
+                      </div>
+                    )}
+
+                    {documentErrorMsg && (
+                      <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-xs font-semibold text-red-700 dark:text-red-300 flex items-center gap-2">
+                        <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0" />
+                        <span>{documentErrorMsg}</span>
+                      </div>
+                    )}
+
+                    {loadingDocuments ? (
+                      <div className="p-6 text-center text-sm text-gray-500 flex items-center justify-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin text-[#FC9905]" />
+                        <span>Chargement des documents de l'employé...</span>
+                      </div>
+                    ) : documents.length === 0 ? (
+                      <div className="p-8 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 text-center text-xs text-gray-500 bg-gray-50/50 dark:bg-gray-800/30 flex flex-col items-center justify-center space-y-2">
+                        <FolderKanban className="w-8 h-8 text-gray-400 dark:text-gray-500" />
+                        <p className="font-semibold text-gray-700 dark:text-gray-300 text-sm">
+                          Aucun document associé pour le moment
+                        </p>
+                        <p className="text-gray-500 dark:text-gray-400 max-w-sm">
+                          {initialData?.id
+                            ? "Ajoutez des contrats, pièces d'identité, CV, certificats ou justificatifs pour ce collaborateur."
+                            : "Enregistrez d'abord l'employé pour pouvoir lui associer et gérer des documents."}
+                        </p>
+                        {initialData?.id && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNewDocFile(null);
+                              setNewDocName('');
+                              setNewDocType('Contrat de travail');
+                              setNewDocIssueDate('');
+                              setNewDocExpiryDate('');
+                              setNewDocNotes('');
+                              setDocumentErrorMsg(null);
+                              setIsAddDocModalOpen(true);
+                            }}
+                            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#110195] dark:text-[#FC9905] bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm transition-all"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Ajouter un premier document</span>
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        {documents.map((doc) => {
+                          const docUrl = doc.file_url || doc.document_url;
+                          const isImg = docUrl && /\.(jpe?g|png|webp|gif)($|\?)/i.test(docUrl);
+                          const isPdf = (docUrl && /\.pdf($|\?)/i.test(docUrl)) || (doc.file_type && /pdf/i.test(doc.file_type));
+                          
+                          const formatBytes = (bytes?: number) => {
+                            if (!bytes) return null;
+                            if (bytes < 1024) return `${bytes} o`;
+                            if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
+                            return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+                          };
+
+                          return (
+                            <div
+                              key={doc.id}
+                              className="group p-3.5 rounded-xl border border-gray-200 dark:border-gray-700/80 bg-white dark:bg-gray-800/60 hover:border-[#110195]/40 dark:hover:border-[#FC9905]/40 hover:shadow-md transition-all flex flex-col justify-between"
+                            >
+                              <div>
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex items-start gap-2.5 min-w-0">
+                                    <div
+                                      onClick={() => handleViewDoc(doc)}
+                                      className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 cursor-pointer overflow-hidden border ${
+                                        isImg
+                                          ? 'border-blue-200 bg-blue-50 dark:bg-blue-950/40 dark:border-blue-800'
+                                          : isPdf
+                                          ? 'border-red-200 bg-red-50 dark:bg-red-950/40 dark:border-red-800 text-red-600'
+                                          : 'border-amber-200 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-800 text-amber-600'
+                                      }`}
+                                      title="Cliquer pour afficher"
+                                    >
+                                      {isImg && docUrl ? (
+                                        <img
+                                          src={docUrl}
+                                          alt={doc.document_name}
+                                          className="w-full h-full object-cover"
+                                        />
+                                      ) : isPdf ? (
+                                        <FileCheck className="w-5 h-5 text-red-600 dark:text-red-400" />
+                                      ) : (
+                                        <FileText className="w-5 h-5 text-[#110195] dark:text-[#FC9905]" />
+                                      )}
+                                    </div>
+                                    <div className="min-w-0">
+                                      <h4
+                                        className="text-xs font-semibold text-gray-900 dark:text-white truncate cursor-pointer hover:text-[#110195] dark:hover:text-[#FC9905]"
+                                        title={doc.document_name}
+                                        onClick={() => handleViewDoc(doc)}
+                                      >
+                                        {doc.document_name}
+                                      </h4>
+                                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                        <span className="inline-block px-2 py-0.5 text-[10px] font-medium rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#110195] dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                          {doc.document_type || 'Document'}
+                                        </span>
+                                        {formatBytes(doc.file_size) && (
+                                          <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                            • {formatBytes(doc.file_size)}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Verification status if any */}
+                                  {doc.verification_status && (
+                                    <span
+                                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider flex-shrink-0 ${
+                                        doc.verification_status === 'verified'
+                                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                          : doc.verification_status === 'rejected'
+                                          ? 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300'
+                                          : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                                      }`}
+                                    >
+                                      {doc.verification_status}
+                                    </span>
+                                  )}
+                                </div>
+
+                                {/* Dates & details */}
+                                {(doc.issue_date || doc.expiry_date || doc.notes) && (
+                                  <div className="mt-2.5 pt-2 border-t border-gray-100 dark:border-gray-700/60 text-[11px] text-gray-600 dark:text-gray-400 space-y-1">
+                                    {(doc.issue_date || doc.expiry_date) && (
+                                      <div className="flex items-center gap-2 text-[10px]">
+                                        {doc.issue_date && (
+                                          <span>Émis le: {doc.issue_date}</span>
+                                        )}
+                                        {doc.issue_date && doc.expiry_date && <span>|</span>}
+                                        {doc.expiry_date && (
+                                          <span
+                                            className={
+                                              new Date(doc.expiry_date) < new Date()
+                                                ? 'text-red-600 dark:text-red-400 font-semibold'
+                                                : ''
+                                            }
+                                          >
+                                            Expire le: {doc.expiry_date}
+                                          </span>
+                                        )}
+                                      </div>
+                                    )}
+                                    {doc.notes && (
+                                      <p className="line-clamp-2 italic text-gray-500 dark:text-gray-400 text-[10px]">
+                                        "{doc.notes}"
+                                      </p>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Card Action Buttons */}
+                              <div className="mt-3 pt-2.5 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-end gap-1">
+                                {docUrl && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleViewDoc(doc)}
+                                      title="Visualiser le document"
+                                      className="p-1.5 rounded-lg text-gray-600 hover:text-[#110195] hover:bg-gray-100 dark:text-gray-400 dark:hover:text-[#FC9905] dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                                    >
+                                      <Eye className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDownloadDoc(doc)}
+                                      title="Télécharger le document"
+                                      className="p-1.5 rounded-lg text-gray-600 hover:text-[#110195] hover:bg-gray-100 dark:text-gray-400 dark:hover:text-[#FC9905] dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                                    >
+                                      <Download className="w-3.5 h-3.5" />
+                                    </button>
+                                  </>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingDoc(doc);
+                                    setEditDocName(doc.document_name);
+                                    setEditDocType(doc.document_type || 'Contrat de travail');
+                                    setEditDocIssueDate(doc.issue_date || '');
+                                    setEditDocExpiryDate(doc.expiry_date || '');
+                                    setEditDocNotes(doc.notes || '');
+                                    setEditDocFile(null);
+                                    setDocumentErrorMsg(null);
+                                  }}
+                                  title="Modifier le document"
+                                  className="p-1.5 rounded-lg text-gray-600 hover:text-amber-600 hover:bg-amber-50 dark:text-gray-400 dark:hover:text-amber-400 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDeletingDoc(doc);
+                                  }}
+                                  title="Supprimer le document"
+                                  className="p-1.5 rounded-lg text-gray-600 hover:text-red-600 hover:bg-red-50 dark:text-gray-400 dark:hover:text-red-400 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </section>
+
               {/* ==================================================
                   INTERNAL NOTES
               =================================================== */}
@@ -3009,13 +3496,25 @@ export default function EmployeeFormModal({
 
       </div>
 
-      {/* Photo Lightbox Modal */}
+      {/* Photo Lightbox Modal (Photo 1 & Photo 2) */}
       <PhotoLightboxModal
         isOpen={isPhotoLightboxOpen}
-        onClose={() => setIsPhotoLightboxOpen(false)}
-        imageUrl={photoPreview}
-        title={`${formData.first_name || ''} ${formData.last_name || ''} - Photo`}
-        downloadFileName={`Photo_${formData.first_name || 'employee'}_${formData.last_name || ''}.jpg`}
+        onClose={() => {
+          setIsPhotoLightboxOpen(false);
+          setLightboxImageUrl(null);
+        }}
+        imageUrl={lightboxImageUrl || photoPreview}
+        title={lightboxTitle || `${formData.first_name || ''} ${formData.last_name || ''} - Photo`}
+        downloadFileName={lightboxFileName || `Photo_${formData.first_name || 'employee'}_${formData.last_name || ''}.jpg`}
+      />
+
+      {/* ID Photo Lightbox Modal */}
+      <PhotoLightboxModal
+        isOpen={isIdLightboxOpen}
+        onClose={() => setIsIdLightboxOpen(false)}
+        imageUrl={idPhotoUrl}
+        title={`${formData.first_name || ''} ${formData.last_name || ''} - Pièce d'Identité / National ID`}
+        downloadFileName={`ID_${formData.first_name || 'employee'}_${formData.last_name || ''}.jpg`}
       />
 
       {/* Add Project Modal */}
@@ -3039,6 +3538,421 @@ export default function EmployeeFormModal({
           }
         />
       )}
+
+      {/* Modal Ajouter un Document */}
+      {isAddDocModalOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white dark:bg-gray-900 rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col max-h-[90vh]">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#110195]/10 dark:bg-[#FC9905]/10 text-[#110195] dark:text-[#FC9905] flex items-center justify-center">
+                    <FolderKanban className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                      Ajouter un document
+                    </h3>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                      Téléversez un document pour {formData.first_name || 'cet employé'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsAddDocModalOpen(false)}
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Form Body */}
+              <form onSubmit={handleAddDocument} className="p-4 space-y-4 overflow-y-auto">
+                {documentErrorMsg && (
+                  <div className="p-2.5 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-xs text-red-600 dark:text-red-300 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                    <span>{documentErrorMsg}</span>
+                  </div>
+                )}
+
+                {/* File picker */}
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Fichier <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-4 hover:border-[#110195] dark:hover:border-[#FC9905] transition-colors text-center cursor-pointer bg-gray-50/50 dark:bg-gray-800/30">
+                    <input
+                      type="file"
+                      accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setNewDocFile(file);
+                          if (!newDocName) {
+                            const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
+                            setNewDocName(nameWithoutExt);
+                          }
+                        }
+                      }}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                    <Upload className="w-6 h-6 mx-auto mb-1 text-gray-400 dark:text-gray-500" />
+                    {newDocFile ? (
+                      <div>
+                        <p className="text-xs font-semibold text-[#110195] dark:text-[#FC9905] truncate max-w-xs mx-auto">
+                          {newDocFile.name}
+                        </p>
+                        <p className="text-[10px] text-gray-500">
+                          {Math.round(newDocFile.size / 1024)} Ko
+                        </p>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                          Glissez un fichier ou cliquez pour sélectionner
+                        </p>
+                        <p className="text-[10px] text-gray-400 mt-0.5">
+                          PDF, JPG, PNG, WEBP, DOCX (Max 25 Mo)
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Document Name */}
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Nom du document <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={newDocName}
+                    onChange={(e) => setNewDocName(e.target.value)}
+                    placeholder="Ex: Contrat de travail signé, CIN Recto-Verso..."
+                    required
+                    className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195] focus:ring-1 focus:ring-[#110195]"
+                  />
+                </div>
+
+                {/* Document Type */}
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Type de document
+                  </label>
+                  <select
+                    value={newDocType}
+                    onChange={(e) => setNewDocType(e.target.value)}
+                    className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195]"
+                  >
+                    <option value="Contrat de travail">Contrat de travail</option>
+                    <option value="Pièce d'identité (CIN / Passeport)">Pièce d'identité (CIN / Passeport / Permis)</option>
+                    <option value="Curriculum Vitae (CV)">Curriculum Vitae (CV)</option>
+                    <option value="Diplôme / Certificat">Diplôme / Certificat</option>
+                    <option value="Attestation d'emploi">Attestation d'emploi</option>
+                    <option value="Fiche de paie">Fiche de paie</option>
+                    <option value="Justificatif de domicile">Justificatif de domicile</option>
+                    <option value="Dossier médical">Dossier médical</option>
+                    <option value="Autre document">Autre document</option>
+                  </select>
+                </div>
+
+                {/* Dates */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      Date d'émission
+                    </label>
+                    <input
+                      type="date"
+                      value={newDocIssueDate}
+                      onChange={(e) => setNewDocIssueDate(e.target.value)}
+                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      Date d'expiration
+                    </label>
+                    <input
+                      type="date"
+                      value={newDocExpiryDate}
+                      onChange={(e) => setNewDocExpiryDate(e.target.value)}
+                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195]"
+                    />
+                  </div>
+                </div>
+
+                {/* Notes */}
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Notes / Observations
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={newDocNotes}
+                    onChange={(e) => setNewDocNotes(e.target.value)}
+                    placeholder="Remarques éventuelles sur ce document..."
+                    className="w-full p-2.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195] resize-none"
+                  />
+                </div>
+
+                {/* Footer Buttons */}
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+                  <button
+                    type="button"
+                    onClick={() => setIsAddDocModalOpen(false)}
+                    disabled={uploadingDoc}
+                    className="px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={uploadingDoc || !newDocFile || !newDocName.trim()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#110195] hover:bg-[#0d0175] dark:bg-[#FC9905] dark:hover:bg-[#e08804] dark:text-gray-900 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {uploadingDoc ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Téléversement...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Téléverser & Enregistrer</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Modal Modifier le Document */}
+      {editingDoc &&
+        createPortal(
+          <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white dark:bg-gray-900 rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col max-h-[90vh]">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
+                    <Edit2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                      Modifier le document
+                    </h3>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                      Mettre à jour les informations du document
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingDoc(null)}
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Form Body */}
+              <form onSubmit={handleSaveDocEdit} className="p-4 space-y-4 overflow-y-auto">
+                {documentErrorMsg && (
+                  <div className="p-2.5 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-xs text-red-600 dark:text-red-300 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                    <span>{documentErrorMsg}</span>
+                  </div>
+                )}
+
+                {/* Document Name */}
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Nom du document <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={editDocName}
+                    onChange={(e) => setEditDocName(e.target.value)}
+                    required
+                    className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195]"
+                  />
+                </div>
+
+                {/* Document Type */}
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Type de document
+                  </label>
+                  <select
+                    value={editDocType}
+                    onChange={(e) => setEditDocType(e.target.value)}
+                    className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195]"
+                  >
+                    <option value="Contrat de travail">Contrat de travail</option>
+                    <option value="Pièce d'identité (CIN / Passeport)">Pièce d'identité (CIN / Passeport / Permis)</option>
+                    <option value="Curriculum Vitae (CV)">Curriculum Vitae (CV)</option>
+                    <option value="Diplôme / Certificat">Diplôme / Certificat</option>
+                    <option value="Attestation d'emploi">Attestation d'emploi</option>
+                    <option value="Fiche de paie">Fiche de paie</option>
+                    <option value="Justificatif de domicile">Justificatif de domicile</option>
+                    <option value="Dossier médical">Dossier médical</option>
+                    <option value="Autre document">Autre document</option>
+                  </select>
+                </div>
+
+                {/* Optional Replacement File */}
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Remplacer le fichier (Optionnel)
+                  </label>
+                  <div className="relative border border-gray-300 dark:border-gray-700 rounded-lg p-2.5 bg-gray-50/50 dark:bg-gray-800/30">
+                    <input
+                      type="file"
+                      accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) setEditDocFile(file);
+                      }}
+                      className="block w-full text-xs text-gray-500 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#110195]/10 file:text-[#110195] hover:file:bg-[#110195]/20 cursor-pointer"
+                    />
+                    <p className="text-[10px] text-gray-400 mt-1">
+                      Laissez vide pour conserver le fichier actuel.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Dates */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      Date d'émission
+                    </label>
+                    <input
+                      type="date"
+                      value={editDocIssueDate}
+                      onChange={(e) => setEditDocIssueDate(e.target.value)}
+                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      Date d'expiration
+                    </label>
+                    <input
+                      type="date"
+                      value={editDocExpiryDate}
+                      onChange={(e) => setEditDocExpiryDate(e.target.value)}
+                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195]"
+                    />
+                  </div>
+                </div>
+
+                {/* Notes */}
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Notes / Observations
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={editDocNotes}
+                    onChange={(e) => setEditDocNotes(e.target.value)}
+                    placeholder="Remarques éventuelles sur ce document..."
+                    className="w-full p-2.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:border-[#110195] resize-none"
+                  />
+                </div>
+
+                {/* Footer Buttons */}
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+                  <button
+                    type="button"
+                    onClick={() => setEditingDoc(null)}
+                    disabled={savingDocEdit}
+                    className="px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingDocEdit || !editDocName.trim()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#110195] hover:bg-[#0d0175] dark:bg-[#FC9905] dark:hover:bg-[#e08804] dark:text-gray-900 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {savingDocEdit ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Enregistrement...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-3.5 h-3.5" />
+                        <span>Enregistrer les modifications</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Modal Confirmation de Suppression de Document */}
+      {deletingDoc &&
+        createPortal(
+          <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white dark:bg-gray-900 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-gray-200 dark:border-gray-700 text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto">
+                <Trash2 className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                  Supprimer ce document ?
+                </h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Êtes-vous sûr de vouloir supprimer définitivement le document{' '}
+                  <span className="font-semibold text-gray-700 dark:text-gray-300">
+                    "{deletingDoc.document_name}"
+                  </span>{' '}
+                  ? Cette action est irréversible.
+                </p>
+              </div>
+              <div className="flex items-center justify-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setDeletingDoc(null)}
+                  disabled={deletingDocLoading}
+                  className="px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-lg transition-colors cursor-pointer"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmDeleteDoc}
+                  disabled={deletingDocLoading}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {deletingDocLoading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Suppression...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Supprimer</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
     </div>,
     document.body
