@@ -27,20 +27,19 @@ export default function EmailSettingsPage() {
   }, [activeTab]);
 
   const session = JSON.parse(
-    sessionStorage.getItem('email_settings_session') ||
-    sessionStorage.getItem('super_admin_session') ||
     sessionStorage.getItem('project_session') ||
+    sessionStorage.getItem('email_settings_session') ||
     '{}'
   );
 
   const handleLogout = () => {
     try {
+      sessionStorage.removeItem('email_pin_verified');
+      sessionStorage.removeItem('project_session');
       sessionStorage.removeItem('email_settings_authenticated');
       sessionStorage.removeItem('email_settings_session');
-      sessionStorage.removeItem('email_pin_verified');
     } catch {}
-    window.dispatchEvent(new CustomEvent('email-settings-lock'));
-    window.dispatchEvent(new CustomEvent('email_lock'));
+    window.location.href = '/email';
   };
 
   return (

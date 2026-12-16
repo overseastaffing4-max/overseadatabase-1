@@ -1,30 +1,25 @@
 // src/pages/Admin/SettingsPage.tsx
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Settings, ArrowLeft, Menu, X, ShieldCheck, Mail, Lock, KeyRound, Loader2, AlertCircle } from 'lucide-react';
-import { useAdminAuth } from '../../hooks/useAdminAuth';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Settings, ArrowLeft, Menu, X, Lock } from 'lucide-react';
 import { RegisterSettingsTab } from '../../types/registerSettings';
 import SettingsSidebar from '../../components/admin/settings/SettingsSidebar';
 import EmployeeTab from '../../components/admin/settings/EmployeeTab';
 import LinksTab from '../../components/admin/settings/LinksTab';
 import HistoryTab from '../../components/admin/settings/HistoryTab';
 import PinTab from '../../components/admin/settings/PinTab';
-import AdminTab from '../../components/admin/settings/AdminTab';
-import { MESSAGES } from '../../utils/messages';
-import { getUserFriendlyErrorMessage } from '../../utils/errorHandler';
+import SettingsAdminsTab from '../../components/settings/SettingsAdminsTab';
+import { REGISTER_SETTINGS_SESSION_KEY } from '../../components/admin/settings/RegisterSettingsPinGuard';
 import { useLanguage } from '../../LanguageContext';
-import LanguageToggle from '../../components/common/LanguageToggle';
-import { adminService, Admin } from '../../services/adminService';
 
 export default function SettingsPage() {
   const { language } = useLanguage();
   const isFR = language === 'FR';
-  const { admin, isAuthenticated, loading, error, login, logout, setError } = useAdminAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab') as RegisterSettingsTab;
 
-  const [adminsList, setAdminsList] = useState<Admin[]>([]);
   const [activeTab, setActiveTab] = useState<RegisterSettingsTab>(() => {
     if (tabParam === 'history' || tabParam === 'pin' || tabParam === 'admin' || tabParam === 'links' || tabParam === 'employee') {
       return tabParam;
@@ -45,27 +40,27 @@ export default function SettingsPage() {
   }, [activeTab]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    adminService.getAllAdmins().then(setAdminsList).catch(() => {});
-  }, []);
+  // Retrieve user identity and role from register_settings_session
+  const sessionUser = (() => {
+    try {
+      const stored = sessionStorage.getItem(REGISTER_SETTINGS_SESSION_KEY);
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return null;
+  })();
 
-  const session = adminService.getSession();
-  const currentEmail = (admin?.email || session?.email || '').trim().toLowerCase();
-  const currentAdminObj = adminsList.find(a => a.email.toLowerCase().trim() === currentEmail);
-  const currentRole = currentAdminObj?.role || session?.role || admin?.role || 'secondary';
-  const isPrincipalAdmin = currentRole === 'principal' || currentRole === 'superadmin' || currentRole === 'Super Admin' || currentEmail === 'mikethompson@overseastaffingsolutions.com';
+  const adminName = sessionUser?.nameUser || 'Admin';
+  const adminRole = sessionUser?.role || 'Admin';
+  const isPrincipalAdmin = ['super admin', 'superadmin', 'principal', 'supreme admin'].includes(
+    String(adminRole).trim().toLowerCase()
+  );
 
+  // If a non-Super-Admin lands with 'pin' saved in localStorage (without ?tab=pin), fallback to 'employee'
   useEffect(() => {
-    if (!isPrincipalAdmin && activeTab === 'pin') {
+    if (!isPrincipalAdmin && activeTab === 'pin' && tabParam !== 'pin') {
       setActiveTab('employee');
-      setSearchParams({ tab: 'employee' });
     }
-  }, [isPrincipalAdmin, activeTab]);
-
-  // Login form state
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  }, [isPrincipalAdmin, activeTab, tabParam]);
 
   // Sync tab with URL search param
   const handleSelectTab = (tab: RegisterSettingsTab) => {
@@ -80,126 +75,16 @@ export default function SettingsPage() {
     }
   }, [tabParam]);
 
-  const handleLoginSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !password) {
-      setError(MESSAGES.ERROR.LOGIN_REQUIRED_FIELDS);
-      return;
-    }
-    const success = await login(email, password);
-    if (success) {
-      setError(null);
-    }
+  const handleLogout = () => {
+    try {
+      sessionStorage.removeItem(REGISTER_SETTINGS_SESSION_KEY);
+      sessionStorage.removeItem('admin_register_pin_verified');
+      sessionStorage.removeItem('register_pin_verified');
+      localStorage.removeItem('oversea_admin_session');
+    } catch {}
+    window.dispatchEvent(new CustomEvent('register_settings_lock'));
+    navigate('/admin/register');
   };
-
-  // If not authenticated as Admin, show Admin Login view
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-[#110195]/95 via-[#1E1B4B] to-[#0F172A] text-white flex flex-col justify-center items-center p-4 relative overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#FC9905]/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="absolute top-6 left-6 z-20">
-          <Link
-            to="/admin/register"
-            className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-xs font-bold flex items-center gap-2 border border-white/20 transition-all cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4 text-[#FC9905]" />
-            <span>Retour à Register</span>
-          </Link>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md bg-white/10 dark:bg-[#1E293B]/70 backdrop-blur-xl border border-white/20 rounded-3xl p-8 shadow-2xl relative z-10"
-        >
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#110195] to-[#2A17B8] text-white mx-auto flex items-center justify-center shadow-lg border border-white/20 mb-4">
-              <Settings className="w-8 h-8 text-[#FC9905]" />
-            </div>
-            <h1 className="text-2xl font-serif font-black text-white tracking-tight">
-              SETTINGS ADMIN
-            </h1>
-            <p className="text-xs text-white/70 mt-1">
-              Authentification administrateur requise pour les paramètres
-            </p>
-          </div>
-
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-3.5 bg-rose-500/20 border border-rose-500/40 rounded-xl flex items-center gap-2.5 text-rose-200 text-xs"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-              <span>{getUserFriendlyErrorMessage(error)}</span>
-            </motion.div>
-          )}
-
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-white/80 mb-1.5">
-                Email Administrateur
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-white/50 absolute left-3.5 top-3.5" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@overseastaffing.com"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/20 border border-white/15 text-white placeholder-white/40 focus:ring-2 focus:ring-[#FC9905] outline-none text-sm"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-white/80 mb-1.5">
-                Mot de passe
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-white/50 absolute left-3.5 top-3.5" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full pl-10 pr-12 py-3 rounded-xl bg-black/20 border border-white/15 text-white placeholder-white/40 focus:ring-2 focus:ring-[#FC9905] outline-none text-sm"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-3 text-xs text-white/50 hover:text-white cursor-pointer"
-                >
-                  {showPassword ? 'Masquer' : 'Afficher'}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 px-4 rounded-xl bg-[#FC9905] hover:bg-[#e08804] text-white font-bold text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 cursor-pointer mt-6"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Connexion...</span>
-                </>
-              ) : (
-                <>
-                  <KeyRound className="w-4 h-4" />
-                  <span>Se connecter</span>
-                </>
-              )}
-            </button>
-          </form>
-        </motion.div>
-      </div>
-    );
-  }
 
   return (
     <div className="h-screen h-[100dvh] bg-[#F8FAFC] dark:bg-[#0F172A] text-gray-900 dark:text-gray-100 flex flex-col overflow-hidden">
@@ -245,7 +130,8 @@ export default function SettingsPage() {
           <SettingsSidebar
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
-            adminEmail={admin?.email}
+            adminEmail={adminName}
+            adminRole={adminRole}
             isPrincipalAdmin={isPrincipalAdmin}
             onCloseMobile={() => setIsMobileMenuOpen(false)}
           />
@@ -282,7 +168,7 @@ export default function SettingsPage() {
 
               <div className="flex items-center gap-3">
                 <button
-                  onClick={logout}
+                  onClick={handleLogout}
                   className="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-rose-50 dark:bg-gray-800 dark:hover:bg-rose-950/40 text-gray-600 hover:text-rose-600 dark:text-gray-300 dark:hover:text-rose-300 text-xs font-bold border border-gray-200 dark:border-gray-700 flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Lock className="w-3.5 h-3.5" />
@@ -301,19 +187,19 @@ export default function SettingsPage() {
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.18 }}
                 >
-                  {activeTab === 'employee' && <EmployeeTab adminEmail={admin?.email} />}
-                  {activeTab === 'links' && <LinksTab adminEmail={admin?.email} />}
+                  {activeTab === 'employee' && <EmployeeTab adminEmail={adminName} />}
+                  {activeTab === 'links' && <LinksTab adminEmail={adminName} />}
                   {activeTab === 'history' && <HistoryTab />}
                   {activeTab === 'pin' && (
                     isPrincipalAdmin ? (
-                      <PinTab adminEmail={admin?.email} />
+                      <PinTab adminEmail={adminName} />
                     ) : (
                       <div className="p-8 text-center text-rose-600 dark:text-rose-400 font-bold bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-900">
-                        {isFR ? "Accès restreint. Seul l'administrateur principal peut accéder aux codes PIN." : "Restricted access. Only the principal admin can access PIN codes."}
+                        {isFR ? "Accès restreint. Seul un Super Admin peut accéder aux codes PIN." : "Restricted access. Only a Super Admin can access PIN codes."}
                       </div>
                     )
                   )}
-                  {activeTab === 'admin' && <AdminTab adminEmail={admin?.email} />}
+                  {activeTab === 'admin' && <SettingsAdminsTab session={sessionUser} auditTarget="register" />}
                 </motion.div>
               </AnimatePresence>
             </div>

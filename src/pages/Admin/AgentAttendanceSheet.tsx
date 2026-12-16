@@ -68,59 +68,39 @@ export default function AgentAttendanceSheet() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Attendance PIN Protection State
+  // Attendance PIN Protection State (shared site.attendance_pin)
   const [isPinVerified, setIsPinVerified] = useState<boolean>(() => {
     return sessionStorage.getItem('attendance_pin_verified') === 'true';
   });
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
-  const [storedPin, setStoredPin] = useState<string>('0000');
   const [isPinModalOpen, setIsPinModalOpen] = useState(true);
   const [isPinLoading, setIsPinLoading] = useState(false);
 
-  // Fetch Attendance PIN from Supabase / cache on mount
-  useEffect(() => {
-    let isMounted = true;
-    const fetchPin = async () => {
-      try {
-        const pin = await siteService.getAttendancePin();
-        if (isMounted && pin) {
-          setStoredPin(pin);
-        }
-      } catch (err) {
-        console.warn('Erreur chargement code PIN attendance:', err);
-      }
-    };
-    fetchPin();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
   const handleVerifyPin = async () => {
+    const cleanPin = (pinInput || '').trim().replace(/[^0-9]/g, '');
+    if (!cleanPin) {
+      setPinError('Veuillez entrer votre code PIN.');
+      return;
+    }
     setIsPinLoading(true);
     setPinError('');
     try {
-      let currentExpectedPin = storedPin;
-      try {
-        const freshPin = await siteService.getAttendancePin();
-        if (freshPin) {
-          currentExpectedPin = freshPin;
-          setStoredPin(freshPin);
-        }
-      } catch {
-        // Fallback to storedPin
-      }
-
-      if (siteService.verifyPin(pinInput, currentExpectedPin)) {
+      const storedPin = await siteService.getAttendancePin();
+      if (siteService.verifyPin(cleanPin, storedPin)) {
         setIsPinVerified(true);
-        sessionStorage.setItem('attendance_pin_verified', 'true');
+        try {
+          sessionStorage.setItem('attendance_pin_verified', 'true');
+        } catch {}
         setPinError('');
         setPinInput('');
       } else {
-        setPinError('Code PIN incorrect. Veuillez réessayer.');
+        setPinError('Code PIN invalide. Veuillez réessayer.');
         setPinInput('');
       }
+    } catch (err) {
+      console.error('Erreur vérification attendance pin:', err);
+      setPinError('Erreur de vérification. Veuillez réessayer.');
     } finally {
       setIsPinLoading(false);
     }
@@ -898,6 +878,10 @@ export default function AgentAttendanceSheet() {
         <SessionPinLockModal
           pinType="attendance"
           title="Présences verrouillées"
+          customVerify={async (pin) => {
+            const storedPin = await siteService.getAttendancePin();
+            return siteService.verifyPin(pin, storedPin);
+          }}
           onSuccess={unlock}
         />
       )}

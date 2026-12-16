@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Link, useLocation } from 'react-router-dom';
-import { ShieldCheck, X, Menu } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ShieldCheck, X, Menu, Lock } from 'lucide-react';
 import { FollowupSidebar, FollowupSettingsTab } from '../../components/admin/followup/settings/FollowupSidebar';
 import FollowupTab from '../../components/admin/followup/settings/FollowupTab';
 import FollowupPinTab from '../../components/admin/followup/settings/FollowupPinTab';
@@ -10,23 +10,64 @@ import FollowupStatsTab from '../../components/admin/followup/settings/FollowupS
 import FollowupAdminTab from '../../components/admin/followup/settings/FollowupAdminTab';
 import FollowupUsersTab from '../../components/admin/followup/settings/FollowupUsersTab';
 import { useFollowupLanguage } from '../../contexts/FollowupLanguageContext';
+import { FOLLOWUP_SETTINGS_SESSION_KEY } from '../../components/admin/followup/settings/FollowupSettingsPinGuard';
+
+function normalizeFollowupRole(role?: string | null): 'Super Admin' | 'Admin' | 'Member' | '' {
+  const low = String(role || '').trim().toLowerCase();
+  if (!low) return '';
+  if (['super admin', 'supreme admin', 'superadmin', 'principal', 'supreme'].includes(low)) {
+    return 'Super Admin';
+  }
+  if (low === 'admin' || low === 'super') return 'Admin';
+  return 'Member';
+}
 
 export function FollowupSettingsPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { language, t } = useFollowupLanguage();
+
+  // Read strictly from followup_settings_session (no project_session or hardcoded Super Admin fallback)
+  const session = (() => {
+    try {
+      const raw = sessionStorage.getItem(FOLLOWUP_SETTINGS_SESSION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch {}
+    return {};
+  })();
+
+  const adminName = String(session?.nameUser || '').trim();
+  const normalizedRole = normalizeFollowupRole(session?.role);
+  const isSuperAdmin = normalizedRole === 'Super Admin';
+  const isAdmin = normalizedRole === 'Admin';
+  const adminRole = normalizedRole || 'Admin';
+
+  const [explicitPinTabRequested, setExplicitPinTabRequested] = useState<boolean>(() => {
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const tabParam = searchParams.get('tab') || window.location.hash.replace('#', '');
+      return tabParam === 'pin';
+    } catch {
+      return false;
+    }
+  });
 
   const [activeTab, setActiveTab] = useState<FollowupSettingsTab>(() => {
     try {
-      // Priority 1: Check URL search or hash (e.g. ?tab=users or #users)
       const searchParams = new URLSearchParams(window.location.search);
       const tabParam = searchParams.get('tab') || window.location.hash.replace('#', '');
       if (tabParam && ['followup', 'pin', 'history', 'stats', 'users', 'admin'].includes(tabParam)) {
         return tabParam as FollowupSettingsTab;
       }
 
-      // Priority 2: Saved in localStorage
       const saved = localStorage.getItem('followup_settings_active_tab');
       if (saved && ['followup', 'pin', 'history', 'stats', 'users', 'admin'].includes(saved)) {
+        if (saved === 'pin' && !isSuperAdmin) {
+          return 'followup';
+        }
         return saved as FollowupSettingsTab;
       }
     } catch {}
@@ -42,16 +83,26 @@ export function FollowupSettingsPage() {
       const searchParams = new URLSearchParams(location.search);
       const tabParam = searchParams.get('tab') || location.hash.replace('#', '');
       if (tabParam && ['followup', 'pin', 'history', 'stats', 'users', 'admin'].includes(tabParam)) {
+        setExplicitPinTabRequested(tabParam === 'pin');
         setActiveTab(tabParam as FollowupSettingsTab);
       }
     } catch {}
   }, [location]);
 
+  // Ensure non-Super Admin is never stuck on 'pin' tab from saved preference
+  useEffect(() => {
+    if (!isSuperAdmin && activeTab === 'pin' && !explicitPinTabRequested) {
+      setActiveTab('followup');
+    }
+  }, [isSuperAdmin, activeTab, explicitPinTabRequested]);
+
   useEffect(() => {
     try {
-      localStorage.setItem('followup_settings_active_tab', activeTab);
+      if (activeTab !== 'pin' || isSuperAdmin) {
+        localStorage.setItem('followup_settings_active_tab', activeTab);
+      }
     } catch {}
-  }, [activeTab]);
+  }, [activeTab, isSuperAdmin]);
 
   useEffect(() => {
     const saved = sessionStorage.getItem('followup_settings_scroll');
@@ -73,24 +124,23 @@ export function FollowupSettingsPage() {
     return () => el?.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Session admin
-  const session = JSON.parse(
-    sessionStorage.getItem('followup_settings_session') ||
-    sessionStorage.getItem('super_admin_session') ||
-    sessionStorage.getItem('project_session') ||
-    '{}'
-  );
-
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [activeTab]);
 
+  const handleTabChange = (tab: FollowupSettingsTab) => {
+    if (tab === 'pin' && !isSuperAdmin) return;
+    setExplicitPinTabRequested(false);
+    setActiveTab(tab);
+  };
+
   const handleLogout = () => {
     try {
+      sessionStorage.removeItem(FOLLOWUP_SETTINGS_SESSION_KEY);
       sessionStorage.removeItem('followup_settings_authenticated');
-      sessionStorage.removeItem('followup_settings_session');
-    } catch (e) {}
-    window.dispatchEvent(new CustomEvent('followup-settings-lock'));
+    } catch {}
+    window.dispatchEvent(new Event('followup_settings_lock'));
+    navigate('/followup');
   };
 
   return (
@@ -128,11 +178,12 @@ export function FollowupSettingsPage() {
         <div className="md:sticky md:top-0 md:h-screen md:overflow-y-auto">
           <FollowupSidebar
             activeTab={activeTab}
-            onTabChange={setActiveTab}
+            onTabChange={handleTabChange}
             isMobileMenuOpen={isMobileMenuOpen}
             onMobileMenuClose={() => setIsMobileMenuOpen(false)}
-            adminEmail={session?.nameUser || session?.email || 'admin@overseastaffing.com'}
-            adminRole={session?.role || 'Super Admin'}
+            adminEmail={adminName || 'Admin'}
+            adminRole={adminRole}
+            isSuperAdmin={isSuperAdmin}
             onLogout={handleLogout}
           />
         </div>
@@ -148,19 +199,34 @@ export function FollowupSettingsPage() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.15 }}
               >
-                {activeTab === 'followup' && <FollowupTab adminEmail={session?.nameUser || ''} />}
-                {activeTab === 'pin' && <FollowupPinTab />}
+                {activeTab === 'followup' && <FollowupTab adminEmail={adminName} />}
+                {activeTab === 'pin' && (
+                  isSuperAdmin ? (
+                    <FollowupPinTab />
+                  ) : (
+                    <div className="bg-white dark:bg-[#1E293B] rounded-3xl p-8 border border-rose-200 dark:border-rose-900/50 text-center space-y-3">
+                      <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+                        <Lock className="w-6 h-6" />
+                      </div>
+                      <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                        {t('Accès restreint aux Super Admins', 'Restricted to Super Admins')}
+                      </h3>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+                        {t(
+                          'Seul un Super Admin peut consulter ou modifier le code PIN partagé du module Follow-up.',
+                          'Only a Super Admin can view or modify the shared Follow-up module PIN.'
+                        )}
+                      </p>
+                    </div>
+                  )
+                )}
                 {activeTab === 'history' && <FollowupHistoryTab />}
                 {activeTab === 'stats' && <FollowupStatsTab />}
-                {activeTab === 'users' && (
-                  <FollowupUsersTab
-                    adminEmail={session?.nameUser || session?.email || ''}
-                  />
+                {activeTab === 'users' && (isSuperAdmin || isAdmin) && (
+                  <FollowupUsersTab adminEmail={adminName} />
                 )}
-                {activeTab === 'admin' && (
-                  <FollowupAdminTab
-                    adminEmail={session?.nameUser || session?.email || ''}
-                  />
+                {activeTab === 'admin' && (isSuperAdmin || isAdmin) && (
+                  <FollowupAdminTab adminEmail={adminName} />
                 )}
               </motion.div>
             </AnimatePresence>
