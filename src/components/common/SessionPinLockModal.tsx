@@ -2,29 +2,26 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, AlertCircle, Loader2, X, Check } from 'lucide-react';
+import { projectCredentialsService } from '../../services/projectCredentialsService';
 import { siteService } from '../../services/siteService';
-import { supabase } from '../../lib/supabase';
+import { useLanguage } from '../../LanguageContext';
 
 export interface SessionPinLockModalProps {
   pinType?: 'followup' | 'register' | 'attendance' | 'project' | 'email';
   title?: string;
   isInitialAuth?: boolean;
-  onSuccess: () => void;
+  allowedRoles?: string[];
+  customVerify?: (pin: string) => Promise<boolean>;
+  onSuccess: (credential?: any) => void;
   onCancel?: () => void;
 }
-
-const TITLES: Record<string, string> = {
-  project: 'Project Access',
-  register: 'Register Access',
-  followup: 'Follow-up Access',
-  attendance: 'Attendance Access',
-  email: 'Email Access',
-};
 
 export function SessionPinLockModal({
   pinType = 'followup',
   title,
   isInitialAuth = false,
+  allowedRoles,
+  customVerify,
   onSuccess,
   onCancel,
 }: SessionPinLockModalProps) {
@@ -33,7 +30,23 @@ export function SessionPinLockModal({
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const modalTitle = title || TITLES[pinType] || 'Session Locked';
+  let isFr = false;
+  try {
+    const langContext = useLanguage();
+    isFr = langContext?.language === 'FR';
+  } catch {
+    isFr = typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('fr');
+  }
+
+  const TITLES: Record<string, string> = {
+    project: isFr ? 'Accès Projet' : 'Project Access',
+    register: isFr ? 'Accès Register' : 'Register Access',
+    followup: isFr ? 'Accès Follow-up' : 'Follow-up Access',
+    attendance: isFr ? 'Accès Présences' : 'Attendance Access',
+    email: isFr ? 'Accès Email' : 'Email Access',
+  };
+
+  const modalTitle = title || TITLES[pinType] || (isFr ? 'Session Verrouillée' : 'Session Locked');
 
   const handleClose = () => {
     if (onCancel) {
@@ -49,9 +62,9 @@ export function SessionPinLockModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const cleanPin = pin.trim();
+    const cleanPin = (pin || '').trim().replace(/[^0-9]/g, '');
     if (!cleanPin) {
-      setError('Please enter your PIN.');
+      setError(isFr ? 'Code PIN requis' : 'Please enter your PIN.');
       return;
     }
 
@@ -59,31 +72,73 @@ export function SessionPinLockModal({
     setError('');
 
     try {
-      let storedPin = '0000';
-      if (pinType === 'register') {
-        storedPin = await siteService.getRegisterPin();
-      } else if (pinType === 'attendance') {
-        storedPin = await siteService.getAttendancePin();
-      } else if (pinType === 'project') {
-        storedPin = await siteService.getProjectPin();
-      } else if (pinType === 'email') {
-        const { data } = await supabase.from('site').select('email_pin').eq('id', 1).single();
-        storedPin = data?.email_pin || '0000';
-      } else {
-        storedPin = await siteService.getFollowupPin();
+      if (customVerify) {
+        const ok = await customVerify(cleanPin);
+        if (!ok) {
+          setError(isFr ? 'Code PIN invalide' : 'Invalid PIN code.');
+          setPin('');
+          setLoading(false);
+          return;
+        }
+        setPin('');
+        setLoading(false);
+        onSuccess?.();
+        return;
       }
 
-      if (cleanPin === (storedPin || '').trim()) {
+      if (pinType === 'attendance') {
+        const storedPin = await siteService.getAttendancePin();
+        if (!siteService.verifyPin(cleanPin, storedPin)) {
+          setError(isFr ? 'Code PIN invalide' : 'Invalid PIN code.');
+          setPin('');
+          setLoading(false);
+          return;
+        }
         setPin('');
-        onSuccess();
-      } else {
-        setError('Invalid PIN code.');
-        setPin('');
+        setLoading(false);
+        onSuccess?.();
+        return;
       }
+
+      const credential = await projectCredentialsService.verifyPin(cleanPin);
+
+      if (!credential) {
+        setError(isFr ? 'Code PIN invalide' : 'Invalid PIN code.');
+        setPin('');
+        setLoading(false);
+        return;
+      }
+
+      if (allowedRoles && allowedRoles.length > 0) {
+        const userRole = String(credential.role || '').trim().toLowerCase();
+        const isAllowed = allowedRoles.map((r) => r.toLowerCase()).includes(userRole);
+        if (!isAllowed) {
+          setError(
+            isFr
+              ? 'Accès refusé : les Members ne peuvent pas accéder aux paramètres.'
+              : 'Access denied: Members cannot access settings.'
+          );
+          setPin('');
+          setLoading(false);
+          return;
+        }
+      }
+
+      // Stocker l'identité utilisateur pour la session et l'audit
+      try {
+        sessionStorage.setItem('project_session', JSON.stringify({
+          nameUser: credential.name_user || credential.nameUser || 'Admin',
+          role: credential.role || 'Member',
+          authenticatedAt: new Date().toISOString(),
+        }));
+      } catch {}
+
+      setPin('');
+      setLoading(false);
+      onSuccess?.(credential);
     } catch (err) {
       console.error('PIN verification error:', err);
-      setError('Verification error. Please try again.');
-    } finally {
+      setError(isFr ? 'Erreur de vérification. Veuillez réessayer.' : 'Verification error. Please try again.');
       setLoading(false);
     }
   };

@@ -12,8 +12,6 @@ import RegisterPinGuard from "./components/admin/RegisterPinGuard";
 import ProjectPinGuard from "./components/admin/ProjectPinGuard";
 import FollowupPinGuard from "./components/admin/followup/FollowupPinGuard";
 import EmailPinGuard from "./components/admin/email/EmailPinGuard";
-import FollowupSettingsAuthGuard from "./components/admin/followup/settings/FollowupSettingsAuthGuard";
-import EmailSettingsAuthGuard from "./components/admin/email/settings/EmailSettingsAuthGuard";
 import { FollowupLanguageProvider } from "./contexts/FollowupLanguageContext";
 import { Loader2 } from "lucide-react";
 
@@ -23,11 +21,15 @@ const ProjectDirectory = lazy(() => import("./ProjectDirectory"));
 const SettingsPage = lazy(() => import("./SettingsPage"));
 const AdminDashboard = lazy(() => import("./AdminDashboard"));
 const AgentAttendanceSheet = lazy(() => import("./pages/Admin/AgentAttendanceSheet"));
+const AttendanceSettingsPage = lazy(() => import("./pages/Admin/AttendanceSettingsPage"));
+const AttendanceSettingsPinGuard = lazy(() => import("./components/admin/attendance/AttendanceSettingsPinGuard"));
 const AdminPage = lazy(() => import("./pages/Admin/AdminPage"));
 const Register = lazy(() => import("./pages/Admin/Register"));
 const RegisterSettingsPage = lazy(() => import("./pages/Admin/SettingsPage"));
+const RegisterSettingsPinGuard = lazy(() => import("./components/admin/settings/RegisterSettingsPinGuard"));
 const Followup = lazy(() => import("./pages/Admin/Followup"));
 const FollowupSettingsPage = lazy(() => import("./pages/Admin/FollowupSettingsPage"));
+const FollowupSettingsPinGuard = lazy(() => import("./components/admin/followup/settings/FollowupSettingsPinGuard"));
 const Email = lazy(() => import("./pages/Admin/Email"));
 const EmailSettingsPage = lazy(() => import("./pages/Admin/EmailSettingsPage"));
 const Correction = lazy(() => import("./pages/Correction"));
@@ -97,6 +99,22 @@ export default function App() {
             <Route path="/assessment/:slug" element={<AssessmentCandidatePage />} />
             <Route path="/attendance" element={<AgentAttendanceSheet />} />
             <Route
+              path="/attendance/settings"
+              element={
+                <AttendanceSettingsPinGuard>
+                  <AttendanceSettingsPage />
+                </AttendanceSettingsPinGuard>
+              }
+            />
+            <Route
+              path="/attendance/setting"
+              element={
+                <AttendanceSettingsPinGuard>
+                  <AttendanceSettingsPage />
+                </AttendanceSettingsPinGuard>
+              }
+            />
+            <Route
               path="/admin/register"
               element={
                 <RegisterPinGuard>
@@ -104,8 +122,8 @@ export default function App() {
                 </RegisterPinGuard>
               }
             />
-            <Route path="/admin/register/settings" element={<RegisterPinGuard><RegisterSettingsPage /></RegisterPinGuard>} />
-            <Route path="/admin/settings-register" element={<RegisterPinGuard><RegisterSettingsPage /></RegisterPinGuard>} />
+            <Route path="/admin/register/settings" element={<RegisterSettingsPinGuard><RegisterSettingsPage /></RegisterSettingsPinGuard>} />
+            <Route path="/admin/settings-register" element={<RegisterSettingsPinGuard><RegisterSettingsPage /></RegisterSettingsPinGuard>} />
             <Route
               path="/email"
               element={
@@ -117,17 +135,17 @@ export default function App() {
             <Route
               path="/email/setting"
               element={
-                <EmailSettingsAuthGuard>
+                <EmailPinGuard>
                   <EmailSettingsPage />
-                </EmailSettingsAuthGuard>
+                </EmailPinGuard>
               }
             />
             <Route
               path="/email/settings"
               element={
-                <EmailSettingsAuthGuard>
+                <EmailPinGuard>
                   <EmailSettingsPage />
-                </EmailSettingsAuthGuard>
+                </EmailPinGuard>
               }
             />
             <Route
@@ -143,21 +161,21 @@ export default function App() {
             <Route
               path="/followup/setting"
               element={
-                <FollowupSettingsAuthGuard>
-                  <FollowupLanguageProvider>
+                <FollowupLanguageProvider>
+                  <FollowupSettingsPinGuard>
                     <FollowupSettingsPage />
-                  </FollowupLanguageProvider>
-                </FollowupSettingsAuthGuard>
+                  </FollowupSettingsPinGuard>
+                </FollowupLanguageProvider>
               }
             />
             <Route
               path="/followup/settings"
               element={
-                <FollowupSettingsAuthGuard>
-                  <FollowupLanguageProvider>
+                <FollowupLanguageProvider>
+                  <FollowupSettingsPinGuard>
                     <FollowupSettingsPage />
-                  </FollowupLanguageProvider>
-                </FollowupSettingsAuthGuard>
+                  </FollowupSettingsPinGuard>
+                </FollowupLanguageProvider>
               }
             />
             <Route path="/correction" element={<Correction />} />

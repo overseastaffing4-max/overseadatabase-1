@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { projectCredentialsService } from '../../services/projectCredentialsService';
+import { projectHistoryService } from '../../services/projectHistoryService';
 import { 
   ShieldAlert, 
   ShieldCheck, 
@@ -102,6 +103,16 @@ export default function SettingsSuperAdminTab() {
 
     try {
       await projectCredentialsService.updateRole(admin.id, newRole);
+      const session = (() => {
+        try { return JSON.parse(sessionStorage.getItem('project_session') || '{}'); } catch { return {}; }
+      })();
+      await projectHistoryService.log({
+        action_type: 'update',
+        action_description: `Modification du rôle de "${admin.nameUser}" : "${admin.role}" -> "${newRole}"`,
+        performed_by: session?.nameUser || 'Super Admin',
+        before_data: { nameUser: admin.nameUser, role: admin.role },
+        after_data: { nameUser: admin.nameUser, role: newRole },
+      });
 
       setAdmins(prev => prev.map(a => a.id === admin.id ? { ...a, role: newRole } : a));
 

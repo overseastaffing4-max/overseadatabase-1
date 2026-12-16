@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { projectCredentialsService } from '../../services/projectCredentialsService';
 import { projectHistoryService } from '../../services/projectHistoryService';
+import { registerHistoryService } from '../../services/registerHistoryService';
 import { 
   UserPlus, 
   Users, 
@@ -39,17 +40,65 @@ import { AdminSession, getSuperAdminSession } from '../../ProtectedRoute';
 
 interface SettingsAdminsTabProps {
   session?: AdminSession | null;
+  auditTarget?: 'project' | 'register';
 }
 
-export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = {}) {
+const normalizeAdminRole = (role?: string | null): 'Super Admin' | 'Admin' | 'Member' | '' => {
+  const low = String(role || '').trim().toLowerCase();
+  if (!low) return '';
+  if (['super admin', 'supreme admin', 'superadmin', 'principal'].includes(low)) return 'Super Admin';
+  if (low === 'admin - 1' || low === 'member') return 'Member';
+  if (low === 'super' || low === 'admin') return 'Admin';
+  return 'Member';
+};
+
+export default function SettingsAdminsTab({ session, auditTarget = 'project' }: SettingsAdminsTabProps = {}) {
   const { language } = useLanguage();
   const isFr = language === 'FR';
 
-  // Current session & role determination
-  const currentSession = session || getSuperAdminSession();
-  const currentUserRole = currentSession?.role || 'Super Admin';
-  const isSuperAdmin = currentUserRole === 'Super Admin' || currentUserRole === 'Supreme Admin';
+  // Current session & role determination (no insecure Super Admin fallback)
+  const currentSession = session || (() => {
+    try {
+      const regStored = sessionStorage.getItem('register_settings_session');
+      if (regStored) return JSON.parse(regStored);
+    } catch {}
+    const superSession = getSuperAdminSession();
+    if (superSession) return superSession;
+    try {
+      const projStored = sessionStorage.getItem('project_session');
+      if (projStored) return JSON.parse(projStored);
+    } catch {}
+    return null;
+  })();
+
+  const currentUserRole = currentSession?.role ? normalizeAdminRole(currentSession.role) : '';
+  const isSuperAdmin = currentUserRole === 'Super Admin';
   const isAdmin = currentUserRole === 'Admin';
+  const isMember = !currentUserRole || (!isSuperAdmin && !isAdmin);
+
+  const canEditTarget = (targetRole: string): boolean => {
+    if (isSuperAdmin) return true;
+    if (isAdmin) return normalizeAdminRole(targetRole) === 'Member';
+    return false;
+  };
+
+  const logCredentialAudit = async (actionType: string, description: string) => {
+    const actorName = currentSession?.nameUser || 'Admin';
+    if (auditTarget === 'register') {
+      await registerHistoryService.logAction({
+        action_type: actionType,
+        action_description: description,
+        employee_name: actorName,
+        admin_email: actorName,
+      });
+    } else {
+      await projectHistoryService.log({
+        action_type: actionType,
+        action_description: description,
+        performed_by: actorName,
+      });
+    }
+  };
 
   const [admins, setAdmins] = useState<AdminCredential[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -94,8 +143,12 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
   const [showRestrictionsGuide, setShowRestrictionsGuide] = useState(true);
 
   useEffect(() => {
+    if (!currentUserRole || isMember) {
+      setIsLoading(false);
+      return;
+    }
     initAndFetch();
-  }, []);
+  }, [currentUserRole, isMember]);
 
   const initAndFetch = async () => {
     await ensureDefaultCredentials();
@@ -164,32 +217,30 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
   }, [admins, searchQuery]);
 
   const handleOpenAddModal = (defaultRole: AdminRole = 'Admin') => {
+    if (isMember) return;
     setEditingAdmin(null);
     setFormData({ 
       nameUser: '', 
       pinCode: '', 
-      role: !isSuperAdmin && defaultRole === 'Super Admin' ? 'Admin' : defaultRole 
+      role: !isSuperAdmin ? 'Member' : defaultRole 
     });
     setFormError('');
     setIsModalOpen(true);
   };
 
   const handleOpenEditModal = (admin: AdminCredential) => {
-    // Restriction: An Admin cannot edit a Super Admin
-    if (!isSuperAdmin && (admin.role === 'Super Admin' || admin.role === 'Supreme Admin')) {
+    if (!canEditTarget(admin.role)) {
       setToastMessage({
         text: isFr 
-          ? "Action refusée : Seul un Super Admin peut modifier un compte Super Admin." 
-          : "Action denied: Only a Super Admin can edit a Super Admin account.",
+          ? "Action refusée : Seul un Super Admin peut modifier un compte Admin ou Super Admin." 
+          : "Action denied: Only a Super Admin can edit an Admin or Super Admin account.",
         type: 'error'
       });
       return;
     }
 
     setEditingAdmin(admin);
-    let role = admin.role;
-    if (role === 'Super' || !role) role = 'Admin';
-    if (role === 'admin - 1' || role === 'member') role = 'Member';
+    let role = normalizeAdminRole(admin.role) || 'Member';
     setFormData({
       nameUser: admin.nameUser || admin.name || '',
       pinCode: admin.pinCode || admin.pin || '',
@@ -200,12 +251,12 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
   };
 
   const handleOpenChangePinModal = (target?: AdminCredential, prefilledOldPin?: string) => {
-    // Restriction: An Admin cannot change a Super Admin's PIN
-    if (target && !isSuperAdmin && (target.role === 'Super Admin' || target.role === 'Supreme Admin')) {
+    if (isMember) return;
+    if (target && !canEditTarget(target.role)) {
       setToastMessage({
         text: isFr 
-          ? "Action refusée : Seul un Super Admin peut modifier le PIN d'un Super Admin." 
-          : "Action denied: Only a Super Admin can change a Super Admin's PIN.",
+          ? "Action refusée : Seul un Super Admin peut modifier le PIN d'un Admin ou Super Admin." 
+          : "Action denied: Only a Super Admin can change an Admin or Super Admin's PIN.",
         type: 'error'
       });
       return;
@@ -213,7 +264,7 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
 
     setTargetPinAdmin(target || null);
     setChangePinData({
-      oldPin: prefilledOldPin || (target ? target.pinCode || target.pin || '' : ''),
+      oldPin: prefilledOldPin || (target && isSuperAdmin ? target.pinCode || target.pin || '' : ''),
       newPin: '',
       confirmPin: ''
     });
@@ -287,12 +338,12 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
         return;
       }
 
-      // Restriction: Non-superadmin cannot change a Super Admin's PIN
-      if (!isSuperAdmin && (targetAdmin.role === 'Super Admin' || targetAdmin.role === 'Supreme Admin')) {
+      // Restriction: Non-superadmin can only change Member PINs
+      if (!canEditTarget(targetAdmin.role)) {
         setChangePinError(
           isFr 
-            ? "Accès refusé : Seul un Super Admin peut modifier le PIN d'un Super Admin." 
-            : "Access denied: Only a Super Admin can change a Super Admin's PIN."
+            ? "Accès refusé : Seul un Super Admin peut modifier le PIN d'un compte Admin ou Super Admin." 
+            : "Access denied: Only a Super Admin can change an Admin or Super Admin's PIN."
         );
         setIsChangingPin(false);
         return;
@@ -322,11 +373,7 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
 
       // 4. Log to history
       try {
-        await projectHistoryService.log({
-          action_type: 'pin_change',
-          action_description: `Modification du code PIN de l'utilisateur ${adminName}`,
-          performed_by: currentSession?.nameUser || 'Admin',
-        });
+        await logCredentialAudit('pin_change', `Modification du code PIN de l'utilisateur ${adminName}`);
       } catch (logErr) {
         console.warn('History log error:', logErr);
       }
@@ -381,17 +428,21 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
     }
 
     // Role restrictions checks
-    if (!isSuperAdmin && formData.role === 'Super Admin') {
-      setFormError(isFr ? 'Seul un Super Admin peut attribuer le rôle Super Admin.' : 'Only a Super Admin can assign the Super Admin role.');
+    if (isMember) {
+      setFormError(isFr ? 'Action refusée.' : 'Action denied.');
+      return;
+    }
+    if (!isSuperAdmin && normalizeAdminRole(formData.role) !== 'Member') {
+      setFormError(isFr ? 'Seul un Super Admin peut attribuer le rôle Admin ou Super Admin.' : 'Only a Super Admin can assign the Admin or Super Admin role.');
       return;
     }
 
     setIsSubmitting(true);
     try {
       if (editingAdmin && editingAdmin.id) {
-        // Restriction check: Editing a Super Admin when current user is Admin
-        if (!isSuperAdmin && (editingAdmin.role === 'Super Admin' || editingAdmin.role === 'Supreme Admin')) {
-          setFormError(isFr ? 'Action refusée : Seul un Super Admin peut modifier un compte Super Admin.' : 'Action denied: Only a Super Admin can edit a Super Admin account.');
+        // Restriction check: Only Super Admin can edit Admin or Super Admin
+        if (!canEditTarget(editingAdmin.role)) {
+          setFormError(isFr ? 'Action refusée : Seul un Super Admin peut modifier un compte Admin ou Super Admin.' : 'Action denied: Only a Super Admin can edit an Admin or Super Admin account.');
           setIsSubmitting(false);
           return;
         }
@@ -411,11 +462,7 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
 
         // Audit log
         try {
-          await projectHistoryService.log({
-            action_type: 'admin_update',
-            action_description: `Modification de l'utilisateur ${cleanName} (Nouveau rôle: ${formData.role})`,
-            performed_by: currentSession?.nameUser || 'Admin',
-          });
+          await logCredentialAudit('admin_update', `Modification de l'utilisateur ${cleanName} (Nouveau rôle: ${formData.role})`);
         } catch (logErr) {
           console.warn('History log error:', logErr);
         }
@@ -451,11 +498,7 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
 
         // Audit log
         try {
-          await projectHistoryService.log({
-            action_type: 'admin_create',
-            action_description: `Création du compte utilisateur ${cleanName} (Rôle: ${formData.role})`,
-            performed_by: currentSession?.nameUser || 'Admin',
-          });
+          await logCredentialAudit('admin_create', `Création du compte utilisateur ${cleanName} (Rôle: ${formData.role})`);
         } catch (logErr) {
           console.warn('History log error:', logErr);
         }
@@ -477,12 +520,11 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
   };
 
   const handleRequestDelete = (admin: AdminCredential) => {
-    // Restriction: An Admin cannot delete a Super Admin
-    if (!isSuperAdmin && (admin.role === 'Super Admin' || admin.role === 'Supreme Admin')) {
+    if (!canEditTarget(admin.role)) {
       setToastMessage({
         text: isFr 
-          ? "Action refusée : Seul un Super Admin peut supprimer un compte Super Admin." 
-          : "Action denied: Only a Super Admin can delete a Super Admin account.",
+          ? "Action refusée : Seul un Super Admin peut supprimer un compte Admin ou Super Admin." 
+          : "Action denied: Only a Super Admin can delete an Admin or Super Admin account.",
         type: 'error'
       });
       return;
@@ -505,9 +547,9 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
   const handleConfirmDelete = async () => {
     if (!deletingAdmin) return;
 
-    if (!isSuperAdmin && (deletingAdmin.role === 'Super Admin' || deletingAdmin.role === 'Supreme Admin')) {
+    if (!canEditTarget(deletingAdmin.role)) {
       setToastMessage({
-        text: isFr ? 'Seul un Super Admin peut supprimer un compte Super Admin.' : 'Only a Super Admin can delete a Super Admin account.',
+        text: isFr ? 'Seul un Super Admin peut supprimer un compte Admin ou Super Admin.' : 'Only a Super Admin can delete an Admin or Super Admin account.',
         type: 'error'
       });
       setDeletingAdmin(null);
@@ -529,11 +571,7 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
       await projectCredentialsService.deleteCredential(deletingAdmin.id);
 
       try {
-        await projectHistoryService.log({
-          action_type: 'admin_delete',
-          action_description: `Suppression du compte ${deletingAdmin.nameUser} (Rôle: ${deletingAdmin.role})`,
-          performed_by: currentSession?.nameUser || 'Admin',
-        });
+        await logCredentialAudit('admin_delete', `Suppression du compte ${deletingAdmin.nameUser} (Rôle: ${deletingAdmin.role})`);
       } catch (logErr) {
         console.warn('History log error:', logErr);
       }
@@ -564,6 +602,22 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
     setCopiedId(identifier);
     setTimeout(() => setCopiedId(null), 2000);
   };
+
+  if (!currentUserRole) {
+    return (
+      <div className="p-8 text-center text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-800">
+        {isFr ? 'Session invalide. Veuillez vous reconnecter.' : 'Invalid session. Please log in again.'}
+      </div>
+    );
+  }
+
+  if (isMember) {
+    return (
+      <div className="p-8 text-center text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-800">
+        {isFr ? 'Accès refusé : les Members ne peuvent pas gérer les comptes.' : 'Access denied: Members cannot manage admin credentials.'}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -619,22 +673,26 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
           </button>
 
           {/* Primary "Changer de Code PIN" Button */}
-          <button
-            onClick={() => handleOpenChangePinModal()}
-            className="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-[#FC9905] hover:from-amber-600 hover:to-amber-500 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <KeyRound className="w-4 h-4" />
-            <span>{isFr ? "Changer un Code PIN" : "Change PIN"}</span>
-          </button>
+          {(isSuperAdmin || isAdmin) && (
+            <button
+              onClick={() => handleOpenChangePinModal()}
+              className="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-[#FC9905] hover:from-amber-600 hover:to-amber-500 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <KeyRound className="w-4 h-4" />
+              <span>{isFr ? "Changer un Code PIN" : "Change PIN"}</span>
+            </button>
+          )}
 
           {/* Add User Button */}
-          <button
-            onClick={() => handleOpenAddModal('Admin')}
-            className="px-4 py-2.5 bg-[#110195] hover:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>{isFr ? "Ajouter un Utilisateur" : "Add User"}</span>
-          </button>
+          {(isSuperAdmin || isAdmin) && (
+            <button
+              onClick={() => handleOpenAddModal(isSuperAdmin ? 'Admin' : 'Member')}
+              className="px-4 py-2.5 bg-[#110195] hover:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>{isFr ? (isSuperAdmin ? "Ajouter un Utilisateur" : "Ajouter un Member") : (isSuperAdmin ? "Add User" : "Add Member")}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -747,15 +805,15 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
                   <ul className="space-y-1.5 text-[11px] text-gray-200">
                     <li className="flex items-start gap-1.5">
                       <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>{isFr ? "Gestion des projets, audit logs et accès aux Paramètres." : "Full projects management, audit logs & settings access."}</span>
+                      <span>{isFr ? "Gestion opérationnelle, audit logs et accès aux Paramètres." : "Operations management, audit logs & settings access."}</span>
                     </li>
                     <li className="flex items-start gap-1.5">
                       <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>{isFr ? "Peut créer, modifier le PIN et supprimer Admin & Member." : "Can create, modify PIN, and delete Admin & Member."}</span>
+                      <span>{isFr ? "Peut créer, modifier le PIN et supprimer les comptes Member uniquement." : "Can create, modify PIN, and delete Member accounts only."}</span>
                     </li>
                     <li className="flex items-start gap-1.5 text-rose-300">
                       <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
-                      <span>{isFr ? "Restriction : Ne peut ni modifier, ni supprimer de Super Admin." : "Restriction: Cannot edit or delete Super Admin accounts."}</span>
+                      <span>{isFr ? "Restriction : Ne peut ni modifier ni supprimer Admin ou Super Admin, ni voir les PINs." : "Restriction: Cannot edit/delete Admin or Super Admin accounts, or reveal PINs."}</span>
                     </li>
                   </ul>
                 </div>
@@ -841,13 +899,15 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
             <p className="text-xs text-gray-500 mb-4">
               {isFr ? "Aucun compte ne correspond à votre filtre de recherche." : "No accounts match your search filter."}
             </p>
-            <button
-              onClick={() => handleOpenAddModal('Admin')}
-              className="px-4 py-2 bg-[#110195] text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer"
-            >
-              <UserPlus className="w-4 h-4" />
-              <span>{isFr ? "Ajouter un Utilisateur" : "Add User"}</span>
-            </button>
+            {(isSuperAdmin || isAdmin) && (
+              <button
+                onClick={() => handleOpenAddModal(isSuperAdmin ? 'Admin' : 'Member')}
+                className="px-4 py-2 bg-[#110195] text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>{isFr ? (isSuperAdmin ? "Ajouter un Utilisateur" : "Ajouter un Member") : (isSuperAdmin ? "Add User" : "Add Member")}</span>
+              </button>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -881,9 +941,9 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
                   const currentPin = admin.pinCode || admin.pin || '';
 
                   // Restrictions evaluation for this item based on the active user session
-                  const canEditThisUser = isSuperAdmin || (!isItemSuperAdmin && isAdmin);
-                  const canDeleteThisUser = (isSuperAdmin && (!isItemSuperAdmin || superAdminCount > 1)) || (!isItemSuperAdmin && isAdmin);
-                  const canChangePinThisUser = isSuperAdmin || (!isItemSuperAdmin && isAdmin);
+                  const canEditThisUser = canEditTarget(admin.role);
+                  const canDeleteThisUser = canEditTarget(admin.role) && (!isItemSuperAdmin || superAdminCount > 1);
+                  const canChangePinThisUser = canEditTarget(admin.role);
 
                   return (
                     <tr key={admin.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
@@ -936,36 +996,40 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
                         </div>
                       </td>
 
-                      {/* Column 3: pin (PIN Code with reveal/hide & copy) */}
+                      {/* Column 3: pin (PIN Code with reveal/hide & copy — Super Admin only) */}
                       <td className="px-5 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <div className="px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 font-mono font-bold text-sm tracking-widest text-gray-900 dark:text-white min-w-[90px] text-center flex items-center justify-center">
-                            {isVisible ? currentPin || '••••••' : '••••••'}
+                            {isSuperAdmin && isVisible ? currentPin || '••••••' : '••••••'}
                           </div>
 
-                          {/* Reveal PIN button */}
-                          <button
-                            type="button"
-                            onClick={() => togglePinVisibility(admin.id)}
-                            className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-                            title={isVisible ? (isFr ? "Masquer le PIN" : "Hide PIN") : (isFr ? "Afficher le PIN" : "Show PIN")}
-                          >
-                            {isVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
+                          {isSuperAdmin && (
+                            <>
+                              {/* Reveal PIN button */}
+                              <button
+                                type="button"
+                                onClick={() => togglePinVisibility(admin.id)}
+                                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                                title={isVisible ? (isFr ? "Masquer le PIN" : "Hide PIN") : (isFr ? "Afficher le PIN" : "Show PIN")}
+                              >
+                                {isVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
 
-                          {/* Copy PIN button */}
-                          <button
-                            type="button"
-                            onClick={() => copyToClipboard(currentPin, `pin-${admin.id}`)}
-                            className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-                            title={isFr ? "Copier le code PIN" : "Copy PIN"}
-                          >
-                            {copiedId === `pin-${admin.id}` ? (
-                              <Check className="w-4 h-4 text-emerald-500" />
-                            ) : (
-                              <Copy className="w-4 h-4" />
-                            )}
-                          </button>
+                              {/* Copy PIN button */}
+                              <button
+                                type="button"
+                                onClick={() => copyToClipboard(currentPin, `pin-${admin.id}`)}
+                                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                                title={isFr ? "Copier le code PIN" : "Copy PIN"}
+                              >
+                                {copiedId === `pin-${admin.id}` ? (
+                                  <Check className="w-4 h-4 text-emerald-500" />
+                                ) : (
+                                  <Copy className="w-4 h-4" />
+                                )}
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
 
@@ -992,64 +1056,54 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
                       {/* Column 5: Actions (Changer PIN, Modifier, Supprimer) */}
                       <td className="px-5 py-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-2">
-                          {/* Direct "Changer le PIN" Button */}
-                          <button
-                            onClick={() => handleOpenChangePinModal(admin, currentPin)}
-                            disabled={!canChangePinThisUser}
-                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                              canChangePinThisUser
-                                ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50 border border-amber-200/60 dark:border-amber-800/40'
-                                : 'text-gray-400 bg-gray-100 dark:bg-gray-800/50 cursor-not-allowed opacity-50'
-                            }`}
-                            title={
-                              !canChangePinThisUser
-                                ? (isFr ? "Seul un Super Admin peut changer ce PIN" : "Only a Super Admin can change this PIN")
-                                : (isFr ? "Modifier le code PIN de cet utilisateur" : "Change user PIN")
-                            }
-                          >
-                            <KeyRound className="w-3.5 h-3.5 text-amber-600" />
-                            <span>{isFr ? "Changer PIN" : "Change PIN"}</span>
-                          </button>
+                          {canChangePinThisUser && (
+                            <button
+                              onClick={() => handleOpenChangePinModal(admin, currentPin)}
+                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50 border border-amber-200/60 dark:border-amber-800/40"
+                              title={isFr ? "Modifier le code PIN de cet utilisateur" : "Change user PIN"}
+                            >
+                              <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                              <span>{isFr ? "Changer PIN" : "Change PIN"}</span>
+                            </button>
+                          )}
 
-                          {/* Edit Button (Name & Role) */}
-                          <button
-                            onClick={() => handleOpenEditModal(admin)}
-                            disabled={!canEditThisUser}
-                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                              canEditThisUser
-                                ? 'text-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50 border border-blue-200/60 dark:border-blue-800/40'
-                                : 'text-gray-400 bg-gray-100 dark:bg-gray-800/50 cursor-not-allowed opacity-50'
-                            }`}
-                            title={
-                              !canEditThisUser
-                                ? (isFr ? "Seul un Super Admin peut modifier ce compte" : "Only a Super Admin can edit this account")
-                                : (isFr ? "Modifier le nom et le rôle" : "Edit name and role")
-                            }
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                            <span>{isFr ? "Modifier" : "Edit"}</span>
-                          </button>
+                          {canEditThisUser && (
+                            <button
+                              onClick={() => handleOpenEditModal(admin)}
+                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer text-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50 border border-blue-200/60 dark:border-blue-800/40"
+                              title={isFr ? "Modifier le nom et le rôle" : "Edit name and role"}
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              <span>{isFr ? "Modifier" : "Edit"}</span>
+                            </button>
+                          )}
 
-                          {/* Delete Button */}
-                          <button
-                            onClick={() => handleRequestDelete(admin)}
-                            disabled={!canDeleteThisUser}
-                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                              canDeleteThisUser
-                                ? 'text-rose-700 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50 border border-rose-200/60 dark:border-rose-800/40'
-                                : 'text-gray-400 bg-gray-100 dark:bg-gray-800/50 cursor-not-allowed opacity-50'
-                            }`}
-                            title={
-                              isItemSuperAdmin && superAdminCount <= 1
-                                ? (isFr ? "Impossible de supprimer le dernier Super Admin" : "Cannot delete the last Super Admin")
-                                : !canDeleteThisUser
-                                  ? (isFr ? "Seul un Super Admin peut supprimer ce compte" : "Only a Super Admin can delete this account")
+                          {canEditThisUser && (
+                            <button
+                              onClick={() => handleRequestDelete(admin)}
+                              disabled={!canDeleteThisUser}
+                              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                                canDeleteThisUser
+                                  ? 'cursor-pointer text-rose-700 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50 border border-rose-200/60 dark:border-rose-800/40'
+                                  : 'text-gray-400 bg-gray-100 dark:bg-gray-800/50 cursor-not-allowed opacity-50'
+                              }`}
+                              title={
+                                isItemSuperAdmin && superAdminCount <= 1
+                                  ? (isFr ? "Impossible de supprimer le dernier Super Admin" : "Cannot delete the last Super Admin")
                                   : (isFr ? "Supprimer de project_credentials" : "Delete credential")
-                            }
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>{isFr ? "Supprimer" : "Delete"}</span>
-                          </button>
+                              }
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>{isFr ? "Supprimer" : "Delete"}</span>
+                            </button>
+                          )}
+
+                          {!canEditThisUser && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800/60">
+                              <Lock className="w-3 h-3" />
+                              <span>{isFr ? "Protégé" : "Protected"}</span>
+                            </span>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -1310,15 +1364,21 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
                       <span>Member</span>
                     </button>
 
-                    {/* Admin */}
+                    {/* Admin (Restricted if current user is not Super Admin) */}
                     <button
                       type="button"
-                      onClick={() => setFormData({ ...formData, role: 'Admin' })}
-                      className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                        formData.role === 'Admin'
-                          ? 'bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 ring-2 ring-blue-500/20'
-                          : 'bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-800 dark:border-gray-700'
+                      disabled={!isSuperAdmin}
+                      onClick={() => {
+                        if (isSuperAdmin) setFormData({ ...formData, role: 'Admin' });
+                      }}
+                      className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all ${
+                        !isSuperAdmin
+                          ? 'opacity-40 cursor-not-allowed bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-400'
+                          : formData.role === 'Admin'
+                            ? 'bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 ring-2 ring-blue-500/20 cursor-pointer'
+                            : 'bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-800 dark:border-gray-700 cursor-pointer'
                       }`}
+                      title={!isSuperAdmin ? (isFr ? "Attribution réservée au Super Admin" : "Only Super Admin can assign this role") : undefined}
                     >
                       <ShieldCheck className="w-4 h-4 text-blue-600" />
                       <span>Admin</span>
@@ -1347,7 +1407,7 @@ export default function SettingsAdminsTab({ session }: SettingsAdminsTabProps = 
                   {!isSuperAdmin && (
                     <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
                       <Lock className="w-3 h-3" />
-                      {isFr ? "Seul un Super Admin peut attribuer le rôle Super Admin." : "Only a Super Admin can assign the Super Admin role."}
+                      {isFr ? "Seul un Super Admin peut attribuer les rôles Admin ou Super Admin." : "Only a Super Admin can assign Admin or Super Admin roles."}
                     </p>
                   )}
                 </div>
