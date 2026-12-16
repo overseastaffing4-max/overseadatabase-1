@@ -64,9 +64,16 @@ export function EmailPinGuard({ children }: EmailPinGuardProps) {
     return (
       <div className="fixed inset-0 z-50 overflow-hidden bg-[#0d017a]">
         <EmailPinModal
-          onSuccess={() => {
+          onSuccess={(credential) => {
             try {
               sessionStorage.setItem('email_pin_verified', 'true');
+              if (credential) {
+                sessionStorage.setItem('project_session', JSON.stringify({
+                  nameUser: credential.name_user || credential.nameUser || 'Admin',
+                  role: credential.role || 'Member',
+                  authenticatedAt: new Date().toISOString(),
+                }));
+              }
             } catch (e) {
               console.warn('Erreur ecriture sessionStorage:', e);
             }

@@ -9,7 +9,6 @@ import {
   FollowupApplicant,
   FollowupUsername,
 } from '../../../../services/followupUsersService';
-import { adminService } from '../../../../services/adminService';
 import { useFollowupLanguage } from '../../../../contexts/FollowupLanguageContext';
 import { useLanguageSync } from '../../../../hooks/useLanguageSync';
 
@@ -60,10 +59,7 @@ export default function FollowupUsersTab({ adminEmail }: FollowupUsersTabProps) 
 
   const emailFromSession = (() => {
     try {
-      const raw =
-        sessionStorage.getItem('followup_settings_session') ||
-        sessionStorage.getItem('super_admin_session') ||
-        sessionStorage.getItem('project_session');
+      const raw = sessionStorage.getItem('followup_settings_session');
       if (!raw) return '';
       const parsed = JSON.parse(raw);
       return String(parsed.nameUser || parsed.email || '').trim().toLowerCase();
@@ -76,29 +72,17 @@ export default function FollowupUsersTab({ adminEmail }: FollowupUsersTabProps) 
 
   const currentRole = (() => {
     try {
-      const raw =
-        sessionStorage.getItem('followup_settings_session') ||
-        sessionStorage.getItem('super_admin_session') ||
-        sessionStorage.getItem('project_session');
+      const raw = sessionStorage.getItem('followup_settings_session');
       if (raw) {
         const p = JSON.parse(raw);
         return String(p.role || '').toLowerCase().trim();
       }
     } catch {}
-    return 'secondary';
+    return '';
   })();
 
-  const PRINCIPAL_ROLES = ['principal', 'superadmin', 'super admin', 'supreme admin', 'supreme'];
-  const PRINCIPAL_EMAILS = [
-    'mikethompson@overseastaffingsolutions.com',
-    'rodney@overseastaffingsolutions.com',
-  ];
-
-  const isPrincipalAdmin =
-    !currentEmail ||
-    PRINCIPAL_EMAILS.includes(currentEmail) ||
-    PRINCIPAL_ROLES.includes(currentRole) ||
-    sessionStorage.getItem('followup_settings_authenticated') === 'true';
+  const SETTINGS_CRUD_ROLES = ['principal', 'superadmin', 'super admin', 'supreme admin', 'supreme', 'admin', 'super'];
+  const isPrincipalAdmin = SETTINGS_CRUD_ROLES.includes(currentRole);
 
   const showToast = (type: 'success' | 'error', message: string) => {
     setToastMessage({ type, message });

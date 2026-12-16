@@ -1,764 +1,1537 @@
 // src/components/admin/followup/settings/FollowupAdminTab.tsx
 import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
-  Shield, Plus, Key, Trash2, Search, RefreshCw, CheckCircle,
-  AlertCircle, X, Mail, UserCheck, ShieldAlert, Lock, Eye, EyeOff,
-  Info,
+  UserPlus,
+  Users,
+  Search,
+  Edit3,
+  Trash2,
+  Key,
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  Loader2,
+  X,
+  AlertCircle,
+  CheckCircle2,
+  ShieldCheck,
+  RotateCw,
+  Crown,
+  KeyRound,
+  Lock,
+  Shield,
+  Sparkles,
+  AlertTriangle,
 } from 'lucide-react';
-import { adminService, Admin } from '../../../../services/adminService';
-import { registerHistoryService } from '../../../../services/registerHistoryService';
+import { projectCredentialsService } from '../../../../services/projectCredentialsService';
+import { followupHistoryService } from '../../../../services/followupHistoryService';
 import { useFollowupLanguage } from '../../../../contexts/FollowupLanguageContext';
 import { useLanguageSync } from '../../../../hooks/useLanguageSync';
+import { ensureDefaultCredentials } from '../../../../utils/seedCredentials';
+import { AdminCredential, AdminRole } from '../../../../types/settings';
+import { getUserFriendlyErrorMessage } from '../../../../utils/errorHandler';
+import { filterAllowedInput, isValidName, sanitizeInput } from '../../../../utils/security';
+import { FOLLOWUP_SETTINGS_SESSION_KEY } from './FollowupSettingsPinGuard';
 
 interface FollowupAdminTabProps {
   adminEmail?: string;
 }
 
+const normalizeAdminRole = (role?: string | null): 'Super Admin' | 'Admin' | 'Member' | '' => {
+  const low = String(role || '').trim().toLowerCase();
+  if (!low) return '';
+  if (['super admin', 'supreme admin', 'superadmin', 'principal', 'supreme'].includes(low)) return 'Super Admin';
+  if (low === 'admin - 1' || low === 'member') return 'Member';
+  if (low === 'super' || low === 'admin') return 'Admin';
+  return 'Member';
+};
+
 export default function FollowupAdminTab({ adminEmail }: FollowupAdminTabProps) {
   const { t } = useFollowupLanguage();
   useLanguageSync();
 
-  const [admins, setAdmins] = useState<Admin[]>([]);
-  const [loading, setLoading] = useState(true);
+  const currentSession = (() => {
+    try {
+      const raw = sessionStorage.getItem(FOLLOWUP_SETTINGS_SESSION_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return null;
+  })();
+
+  const currentActorName = String(currentSession?.nameUser || adminEmail || 'Admin').trim();
+  const currentUserRole = currentSession?.role ? normalizeAdminRole(currentSession.role) : '';
+  const isSuperAdmin = currentUserRole === 'Super Admin';
+  const isAdmin = currentUserRole === 'Admin';
+  const isMember = !currentUserRole || (!isSuperAdmin && !isAdmin);
+
+  const canEditTarget = (targetRole: string): boolean => {
+    if (isSuperAdmin) return true;
+    if (isAdmin) return normalizeAdminRole(targetRole) === 'Member';
+    return false;
+  };
+
+  const [admins, setAdmins] = useState<AdminCredential[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  // Modals state
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedAdmin, setSelectedAdmin] = useState<Admin | null>(null);
-
-  // Form states
-  const [newEmail, setNewEmail] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [editPassword, setEditPassword] = useState('');
-  const [editConfirmPassword, setEditConfirmPassword] = useState('');
-  const [formSaving, setFormSaving] = useState(false);
+  // Add / Edit Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingAdmin, setEditingAdmin] = useState<AdminCredential | null>(null);
+  const [formData, setFormData] = useState<{ nameUser: string; pinCode: string; role: AdminRole }>({
+    nameUser: '',
+    pinCode: '',
+    role: 'Member',
+  });
   const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
-  const [updatingRoleId, setUpdatingRoleId] = useState<string | null>(null);
+  // Dedicated Change PIN Modal State
+  const [isChangePinModalOpen, setIsChangePinModalOpen] = useState(false);
+  const [targetPinAdmin, setTargetPinAdmin] = useState<AdminCredential | null>(null);
+  const [changePinData, setChangePinData] = useState({
+    oldPin: '',
+    newPin: '',
+    confirmPin: '',
+  });
+  const [changePinError, setChangePinError] = useState('');
+  const [isChangingPin, setIsChangingPin] = useState(false);
+  const [showOldPin, setShowOldPin] = useState(false);
+  const [showNewPin, setShowNewPin] = useState(false);
+  const [showConfirmPin, setShowConfirmPin] = useState(false);
 
-  // ============================================================
-  // 🔍 DÉTECTION ROBUSTE DE L'EMAIL ET DU RÔLE
-  // ============================================================
+  // Delete modal state
+  const [deletingAdmin, setDeletingAdmin] = useState<AdminCredential | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  // Lire toutes les sources possibles d'email
-  const emailFromProp = (adminEmail || '').trim().toLowerCase();
+  // PIN visibility toggles (Super Admin only)
+  const [visiblePins, setVisiblePins] = useState<Record<string, boolean>>({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const [showRestrictionsGuide, setShowRestrictionsGuide] = useState(true);
 
-  const emailFromSession = (() => {
+  const logFollowupAudit = async (actionType: string, description: string) => {
     try {
-      const raw =
-        sessionStorage.getItem('followup_settings_session') ||
-        sessionStorage.getItem('super_admin_session') ||
-        sessionStorage.getItem('project_session');
-      if (!raw) return '';
-      const parsed = JSON.parse(raw);
-      return String(parsed.nameUser || parsed.email || '').trim().toLowerCase();
-    } catch {
-      return '';
-    }
-  })();
-
-  const emailFromAdminService = (() => {
-    try {
-      const s = adminService.getSession();
-      return String(s?.email || '').trim().toLowerCase();
-    } catch {
-      return '';
-    }
-  })();
-
-  const currentEmail = emailFromProp || emailFromSession || emailFromAdminService;
-
-  // Trouver l'admin correspondant dans la liste
-  const currentAdminObj = admins.find(
-    (a) => (a.email || '').toLowerCase().trim() === currentEmail
-  );
-
-  // Rôle : par ordre de priorité
-  const currentRole = String(
-    currentAdminObj?.role ||
-    (() => {
-      try {
-        const raw = sessionStorage.getItem('followup_settings_session') ||
-                    sessionStorage.getItem('super_admin_session');
-        if (raw) {
-          const p = JSON.parse(raw);
-          return p.role || '';
-        }
-      } catch {}
-      return '';
-    })() ||
-    'secondary'
-  ).toLowerCase().trim();
-
-  // ✅ Rôles considérés comme "principal" (voit TOUS les admins)
-  const PRINCIPAL_ROLES = [
-    'principal',
-    'superadmin',
-    'super admin',
-    'supreme admin',
-    'supreme',
-  ];
-
-  // ✅ Emails toujours considérés comme "principal"
-  const PRINCIPAL_EMAILS = [
-    'mikethompson@overseastaffingsolutions.com',
-    'rodney@overseastaffingsolutions.com',
-  ];
-
-  const isPrincipalAdmin =
-    PRINCIPAL_EMAILS.includes(currentEmail) ||
-    PRINCIPAL_ROLES.includes(currentRole);
-
-  // Debug (à retirer en prod)
-  useEffect(() => {
-    console.log('🔍 FollowupAdminTab Debug:', {
-      emailFromProp,
-      emailFromSession,
-      emailFromAdminService,
-      currentEmail,
-      currentRole,
-      currentAdminObj,
-      isPrincipalAdmin,
-    });
-  }, [emailFromProp, emailFromSession, emailFromAdminService, currentEmail, currentRole, isPrincipalAdmin, currentAdminObj]);
-
-  // ============================================================
-  // FILTRAGE : principal voit tout / secondaire voit que soi
-  // ============================================================
-  const visibleAdmins = useMemo(() => {
-    if (!currentEmail) {
-      console.warn('⚠️ currentEmail vide → aucun admin affiché');
-      return [];
-    }
-    if (isPrincipalAdmin) {
-      return admins; // Principal → tous
-    }
-    // Secondaire → seulement son compte
-    return admins.filter(
-      (a) => (a.email || '').toLowerCase().trim() === currentEmail
-    );
-  }, [admins, isPrincipalAdmin, currentEmail]);
-
-  // ============================================================
-  // CHARGEMENT
-  // ============================================================
-  const fetchAdmins = async () => {
-    setLoading(true);
-    try {
-      const list = await adminService.getAllAdmins();
-      setAdmins(list);
-    } catch (err: any) {
-      console.warn('Error loading administrators:', err);
-      showToast('error', err.message || 'Unable to load administrators list.');
-    } finally {
-      setLoading(false);
+      await followupHistoryService.logAction({
+        action_type: actionType,
+        action_description: description,
+        admin_email: currentActorName,
+        user_name: currentActorName,
+      });
+    } catch (logErr) {
+      console.warn('Followup history log error:', logErr);
     }
   };
 
   useEffect(() => {
-    fetchAdmins();
-  }, []);
+    if (!currentUserRole || isMember) {
+      setIsLoading(false);
+      return;
+    }
+    initAndFetch();
+  }, [currentUserRole, isMember]);
 
-  const showToast = (type: 'success' | 'error', message: string) => {
-    setToastMessage({ type, message });
+  const initAndFetch = async () => {
+    await ensureDefaultCredentials();
+    await fetchAdmins();
+  };
+
+  const fetchAdmins = async (showSpinner = false) => {
+    if (showSpinner) setIsRefreshing(true);
+    else setIsLoading(true);
+
+    try {
+      const creds = await projectCredentialsService.getAllCredentials();
+      const list: AdminCredential[] = creds.map((d) => {
+        let role = d.role;
+        if (!role) {
+          role = (d.nameUser === 'MIKE THOMPSON' || d.name_user === 'MIKE THOMPSON') ? 'Super Admin' : 'Admin';
+        }
+        if (role === 'Super') role = 'Admin';
+        if (role === 'admin - 1' || role === 'member') role = 'Member';
+        return {
+          id: d.id,
+          nameUser: d.name_user || d.nameUser || d.name || 'Admin',
+          name: d.name_user || d.name || d.nameUser || 'Admin',
+          pinCode: d.pin || d.pinCode || '',
+          pin: d.pin || d.pinCode || '',
+          role: role as AdminRole,
+          createdAt: d.created_at || d.createdAt || new Date().toISOString(),
+          updatedAt: d.updated_at || d.updatedAt,
+        };
+      });
+      setAdmins(list);
+    } catch (err) {
+      console.error('Error loading project_credentials:', err);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  };
+
+  const superAdminCount = useMemo(
+    () => admins.filter((a) => normalizeAdminRole(a.role) === 'Super Admin').length,
+    [admins]
+  );
+  const adminCount = useMemo(
+    () => admins.filter((a) => normalizeAdminRole(a.role) === 'Admin').length,
+    [admins]
+  );
+  const memberCount = useMemo(
+    () => admins.filter((a) => normalizeAdminRole(a.role) === 'Member').length,
+    [admins]
+  );
+
+  const filteredAdmins = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return admins.filter((a) => {
+      const nameMatch = (a.nameUser || '').toLowerCase().includes(q);
+      const pinMatch = isSuperAdmin && (a.pinCode || '').includes(searchQuery);
+      const roleMatch = (a.role || '').toLowerCase().includes(q);
+      const idMatch = (a.id || '').toLowerCase().includes(q);
+      return nameMatch || pinMatch || roleMatch || idMatch;
+    });
+  }, [admins, searchQuery, isSuperAdmin]);
+
+  const showToast = (text: string, type: 'success' | 'error') => {
+    setToastMessage({ text, type });
     setTimeout(() => setToastMessage(null), 4500);
   };
 
-  const toggleShowPassword = (adminId: string) => {
-    setShowPasswords(prev => ({ ...prev, [adminId]: !prev[adminId] }));
+  const handleOpenAddModal = (defaultRole: AdminRole = 'Admin') => {
+    if (isMember) return;
+    setEditingAdmin(null);
+    setFormData({
+      nameUser: '',
+      pinCode: '',
+      role: !isSuperAdmin ? 'Member' : defaultRole,
+    });
+    setFormError('');
+    setIsModalOpen(true);
   };
 
-  const filteredAdmins = visibleAdmins.filter((adm) => {
-    const q = searchQuery.toLowerCase().trim();
-    return !q || adm.email.toLowerCase().includes(q);
-  });
+  const handleOpenEditModal = (admin: AdminCredential) => {
+    if (!canEditTarget(admin.role)) {
+      showToast(
+        t(
+          'Action refusée : Seul un Super Admin peut modifier un compte Admin ou Super Admin.',
+          'Action denied: Only a Super Admin can edit an Admin or Super Admin account.'
+        ),
+        'error'
+      );
+      return;
+    }
 
-  // ============================================================
-  // ACTIONS
-  // ============================================================
-  const handleRoleChange = async (adminId: string, targetEmail: string, newRole: 'principal' | 'secondary') => {
-    if (!isPrincipalAdmin) return;
-    setUpdatingRoleId(adminId);
+    setEditingAdmin(admin);
+    const role = normalizeAdminRole(admin.role) || 'Member';
+    setFormData({
+      nameUser: admin.nameUser || admin.name || '',
+      pinCode: admin.pinCode || admin.pin || '',
+      role: role as AdminRole,
+    });
+    setFormError('');
+    setIsModalOpen(true);
+  };
+
+  const handleOpenChangePinModal = (target?: AdminCredential, prefilledOldPin?: string) => {
+    if (isMember) return;
+    if (target && !canEditTarget(target.role)) {
+      showToast(
+        t(
+          "Action refusée : Seul un Super Admin peut modifier le PIN d'un Admin ou Super Admin.",
+          "Action denied: Only a Super Admin can change an Admin or Super Admin's PIN."
+        ),
+        'error'
+      );
+      return;
+    }
+
+    setTargetPinAdmin(target || null);
+    setChangePinData({
+      oldPin: prefilledOldPin || (target && isSuperAdmin ? target.pinCode || target.pin || '' : ''),
+      newPin: '',
+      confirmPin: '',
+    });
+    setChangePinError('');
+    setShowOldPin(false);
+    setShowNewPin(false);
+    setShowConfirmPin(false);
+    setIsChangePinModalOpen(true);
+  };
+
+  const handleChangePinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setChangePinError('');
+
+    const trimmedOldPin = changePinData.oldPin.trim();
+    const trimmedNewPin = changePinData.newPin.trim();
+    const trimmedConfirmPin = changePinData.confirmPin.trim();
+
+    if (!/^\d{6}$/.test(trimmedOldPin)) {
+      setChangePinError(
+        t(
+          "L'ancien code PIN doit comporter exactement 6 chiffres.",
+          'The old PIN code must be exactly 6 digits.'
+        )
+      );
+      return;
+    }
+
+    if (!/^\d{6}$/.test(trimmedNewPin)) {
+      setChangePinError(
+        t(
+          'Le nouveau code PIN doit comporter exactement 6 chiffres.',
+          'The new PIN code must be exactly 6 digits.'
+        )
+      );
+      return;
+    }
+
+    if (trimmedNewPin !== trimmedConfirmPin) {
+      setChangePinError(
+        t(
+          'Le nouveau code PIN et la confirmation ne correspondent pas.',
+          'The new PIN and confirmation do not match.'
+        )
+      );
+      return;
+    }
+
+    if (trimmedOldPin === trimmedNewPin) {
+      setChangePinError(
+        t(
+          "Le nouveau code PIN doit être différent de l'ancien code PIN.",
+          'The new PIN must be different from the old PIN.'
+        )
+      );
+      return;
+    }
+
+    setIsChangingPin(true);
     try {
-      await adminService.updateAdminRole(adminId, newRole);
-      showToast('success', `Role for ${targetEmail} updated.`);
-      fetchAdmins();
+      const targetAdmin = targetPinAdmin
+        ? targetPinAdmin
+        : await projectCredentialsService.verifyPin(trimmedOldPin);
+
+      if (!targetAdmin) {
+        setChangePinError(
+          t(
+            "Ancien code PIN incorrect. Aucun compte correspondant n'a été trouvé.",
+            'Old PIN is incorrect. No matching account found.'
+          )
+        );
+        setIsChangingPin(false);
+        return;
+      }
+
+      if (targetPinAdmin && (targetPinAdmin.pinCode || targetPinAdmin.pin) !== trimmedOldPin) {
+        setChangePinError(
+          t(
+            "L'ancien code PIN ne correspond pas à ce compte.",
+            'The old PIN does not match this account.'
+          )
+        );
+        setIsChangingPin(false);
+        return;
+      }
+
+      if (!canEditTarget(targetAdmin.role)) {
+        setChangePinError(
+          t(
+            "Accès refusé : Seul un Super Admin peut modifier le PIN d'un compte Admin ou Super Admin.",
+            "Access denied: Only a Super Admin can change an Admin or Super Admin's PIN."
+          )
+        );
+        setIsChangingPin(false);
+        return;
+      }
+
+      const isTaken = await projectCredentialsService.isPinTaken(trimmedNewPin, targetAdmin.id);
+      if (isTaken) {
+        setChangePinError(
+          t(
+            'Ce nouveau code PIN est déjà attribué à un autre compte.',
+            'This new PIN is already assigned to another account.'
+          )
+        );
+        setIsChangingPin(false);
+        return;
+      }
+
+      const adminName = (targetAdmin as any).name_user || targetAdmin.nameUser || targetAdmin.name || 'Admin';
+      if (targetAdmin.id && targetAdmin.id !== 'master-mike') {
+        await projectCredentialsService.updateCredential(targetAdmin.id, { pin: trimmedNewPin });
+      } else {
+        await projectCredentialsService.updatePin(adminName, trimmedNewPin);
+      }
+
+      await logFollowupAudit('pin_change', `Modification du code PIN de l'utilisateur ${adminName}`);
+
+      showToast(
+        t(
+          `Code PIN de "${adminName}" modifié avec succès !`,
+          `PIN code for "${adminName}" updated successfully!`
+        ),
+        'success'
+      );
+
+      setIsChangePinModalOpen(false);
+      setTargetPinAdmin(null);
+      setChangePinData({ oldPin: '', newPin: '', confirmPin: '' });
+      await fetchAdmins();
     } catch (err: any) {
-      showToast('error', err.message || 'Unable to update role.');
+      setChangePinError(getUserFriendlyErrorMessage(err, t('Erreur lors de la mise à jour du PIN.', 'Error updating PIN code.')));
     } finally {
-      setUpdatingRoleId(null);
+      setIsChangingPin(false);
     }
   };
 
-  const handleCreateAdmin = async (e: React.FormEvent) => {
+  const handleNumericKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (
+      ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter'].includes(e.key) ||
+      e.ctrlKey ||
+      e.metaKey
+    ) {
+      return;
+    }
+    if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+  };
+
+  const handleNameKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (
+      ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter'].includes(e.key) ||
+      e.ctrlKey ||
+      e.metaKey
+    ) {
+      return;
+    }
+    if (!/^[a-zA-ZÀ-ÿ0-9\s'._-]$/.test(e.key)) e.preventDefault();
+  };
+
+  const handleSaveAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-    if (!isPrincipalAdmin) {
-      setFormError('You do not have permission to create an administrator.');
+
+    const cleanName = sanitizeInput(formData.nameUser).trim().toUpperCase();
+    if (!cleanName) {
+      setFormError(t('Veuillez renseigner un nom.', 'Please enter a name.'));
+      return;
+    }
+    if (!isValidName(cleanName)) {
+      setFormError(t('Le nom contient des caractères non autorisés.', 'The name contains unauthorized characters.'));
+      return;
+    }
+    if (isMember) {
+      setFormError(t('Action refusée.', 'Action denied.'));
+      return;
+    }
+    if (!isSuperAdmin && normalizeAdminRole(formData.role) !== 'Member') {
+      setFormError(
+        t(
+          'Seul un Super Admin peut attribuer le rôle Admin ou Super Admin.',
+          'Only a Super Admin can assign the Admin or Super Admin role.'
+        )
+      );
       return;
     }
 
-    const cleanEmail = newEmail.trim().toLowerCase();
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      setFormError('Please enter a valid email address.');
-      return;
-    }
-    if (newPassword.length < 8) {
-      setFormError('Password must contain at least 8 characters.');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setFormError('Passwords do not match.');
-      return;
-    }
-
-    setFormSaving(true);
+    setIsSubmitting(true);
     try {
-      const created = await adminService.createAdmin(cleanEmail, newPassword);
-      try {
-        await registerHistoryService.logAction({
-          action_type: 'create_admin',
-          action_description: `Admin created: ${created.email}`,
-          admin_email: adminEmail || currentEmail,
+      if (editingAdmin && editingAdmin.id) {
+        if (!canEditTarget(editingAdmin.role)) {
+          setFormError(
+            t(
+              'Action refusée : Seul un Super Admin peut modifier un compte Admin ou Super Admin.',
+              'Action denied: Only a Super Admin can edit an Admin or Super Admin account.'
+            )
+          );
+          setIsSubmitting(false);
+          return;
+        }
+
+        if (
+          normalizeAdminRole(editingAdmin.role) === 'Super Admin' &&
+          normalizeAdminRole(formData.role) !== 'Super Admin' &&
+          superAdminCount <= 1
+        ) {
+          setFormError(
+            t(
+              'Impossible de rétrograder le dernier Super Admin du système.',
+              'Cannot demote the last Super Admin in the system.'
+            )
+          );
+          setIsSubmitting(false);
+          return;
+        }
+
+        await projectCredentialsService.updateCredential(editingAdmin.id, {
+          name_user: cleanName,
+          role: formData.role,
         });
-      } catch (logErr) { console.warn('History log error:', logErr); }
-      setIsAddModalOpen(false);
-      setNewEmail(''); setNewPassword(''); setConfirmPassword('');
-      showToast('success', `Administrator ${created.email} created.`);
-      fetchAdmins();
+
+        await logFollowupAudit(
+          'admin_update',
+          `Modification de l'utilisateur ${cleanName} (Nouveau rôle: ${formData.role})`
+        );
+
+        showToast(
+          t(
+            `Compte "${cleanName}" mis à jour avec succès (${formData.role}).`,
+            `Account "${cleanName}" updated successfully (${formData.role}).`
+          ),
+          'success'
+        );
+      } else {
+        const trimmedPin = formData.pinCode.replace(/[^0-9]/g, '').trim();
+        if (!/^\d{6}$/.test(trimmedPin)) {
+          setFormError(
+            t(
+              'Le code PIN doit comporter exactement 6 chiffres numériques.',
+              'The PIN code must be exactly 6 digits.'
+            )
+          );
+          setIsSubmitting(false);
+          return;
+        }
+
+        const isTaken = await projectCredentialsService.isPinTaken(trimmedPin);
+        if (isTaken) {
+          setFormError(
+            t(
+              'Ce code PIN est déjà attribué à un autre compte.',
+              'This PIN is already assigned to another account.'
+            )
+          );
+          setIsSubmitting(false);
+          return;
+        }
+
+        await projectCredentialsService.createCredential({
+          name_user: cleanName,
+          pin: trimmedPin,
+          role: formData.role,
+        });
+
+        await logFollowupAudit(
+          'admin_create',
+          `Création du compte utilisateur ${cleanName} (Rôle: ${formData.role})`
+        );
+
+        showToast(
+          t(
+            `Nouvel utilisateur "${cleanName}" ajouté avec succès (${formData.role}).`,
+            `New user "${cleanName}" added successfully (${formData.role}).`
+          ),
+          'success'
+        );
+      }
+
+      setIsModalOpen(false);
+      await fetchAdmins();
     } catch (err: any) {
-      setFormError(err.message || 'Error creating administrator.');
+      setFormError(getUserFriendlyErrorMessage(err, t("Erreur lors de l'enregistrement.", 'Error saving credential.')));
     } finally {
-      setFormSaving(false);
+      setIsSubmitting(false);
     }
   };
 
-  const handleUpdatePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedAdmin) return;
-    setFormError('');
-
-    // Secondary can only change OWN password
-    const isOwnAccount =
-      (selectedAdmin.email || '').toLowerCase().trim() === currentEmail;
-    if (!isPrincipalAdmin && !isOwnAccount) {
-      setFormError('You cannot change another administrator password.');
+  const handleRequestDelete = (admin: AdminCredential) => {
+    if (!canEditTarget(admin.role)) {
+      showToast(
+        t(
+          'Action refusée : Seul un Super Admin peut supprimer un compte Admin ou Super Admin.',
+          'Action denied: Only a Super Admin can delete an Admin or Super Admin account.'
+        ),
+        'error'
+      );
       return;
     }
 
-    if (editPassword.length < 8) {
-      setFormError('New password must contain at least 8 characters.');
-      return;
-    }
-    if (editPassword !== editConfirmPassword) {
-      setFormError('Passwords do not match.');
+    if (normalizeAdminRole(admin.role) === 'Super Admin' && superAdminCount <= 1) {
+      showToast(
+        t(
+          'Protection Système : Impossible de supprimer le dernier Super Admin.',
+          'System Protection: Cannot delete the last Super Admin.'
+        ),
+        'error'
+      );
       return;
     }
 
-    setFormSaving(true);
+    setDeletingAdmin(admin);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingAdmin) return;
+
+    if (!canEditTarget(deletingAdmin.role)) {
+      showToast(
+        t(
+          'Seul un Super Admin peut supprimer un compte Admin ou Super Admin.',
+          'Only a Super Admin can delete an Admin or Super Admin account.'
+        ),
+        'error'
+      );
+      setDeletingAdmin(null);
+      return;
+    }
+
+    if (normalizeAdminRole(deletingAdmin.role) === 'Super Admin' && superAdminCount <= 1) {
+      showToast(
+        t(
+          'Impossible de supprimer le dernier Super Admin du système.',
+          'Cannot delete the last Super Admin.'
+        ),
+        'error'
+      );
+      setDeletingAdmin(null);
+      return;
+    }
+
+    setIsDeleting(true);
     try {
-      await adminService.updateAdminPassword(selectedAdmin.id, editPassword);
-      try {
-        await registerHistoryService.logAction({
-          action_type: 'update_admin_password',
-          action_description: `Password updated for ${selectedAdmin.email}`,
-          admin_email: adminEmail || currentEmail,
-        });
-      } catch (logErr) { console.warn('History log error:', logErr); }
-      setIsPasswordModalOpen(false);
-      setEditPassword(''); setEditConfirmPassword('');
-      setSelectedAdmin(null);
-      showToast('success', `Password updated for ${selectedAdmin.email}.`);
-      fetchAdmins();
+      await projectCredentialsService.deleteCredential(deletingAdmin.id);
+      await logFollowupAudit(
+        'admin_delete',
+        `Suppression du compte ${deletingAdmin.nameUser} (Rôle: ${deletingAdmin.role})`
+      );
+      showToast(
+        t(
+          `Compte "${deletingAdmin.nameUser}" supprimé de project_credentials.`,
+          `Account "${deletingAdmin.nameUser}" deleted from project_credentials.`
+        ),
+        'success'
+      );
+      setDeletingAdmin(null);
+      await fetchAdmins();
     } catch (err: any) {
-      setFormError(err.message || 'Error updating password.');
+      showToast(
+        getUserFriendlyErrorMessage(err, t('Erreur lors de la suppression.', 'Error deleting credential.')),
+        'error'
+      );
     } finally {
-      setFormSaving(false);
+      setIsDeleting(false);
     }
   };
 
-  const handleDeleteAdmin = async () => {
-    if (!selectedAdmin || !isPrincipalAdmin) return;
-    setFormSaving(true);
-    try {
-      await adminService.deleteAdmin(selectedAdmin.id, adminEmail || currentEmail, selectedAdmin.email);
-      try {
-        await registerHistoryService.logAction({
-          action_type: 'delete_admin',
-          action_description: `Deleted administrator ${selectedAdmin.email}`,
-          admin_email: adminEmail || currentEmail,
-        });
-      } catch (logErr) { console.warn('History log error:', logErr); }
-      setIsDeleteModalOpen(false);
-      setSelectedAdmin(null);
-      showToast('success', 'Administrator deleted.');
-      fetchAdmins();
-    } catch (err: any) {
-      showToast('error', err.message || 'Unable to delete administrator.');
-      setIsDeleteModalOpen(false);
-    } finally {
-      setFormSaving(false);
-    }
+  const togglePinVisibility = (id: string) => {
+    if (!isSuperAdmin) return;
+    setVisiblePins((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // ============================================================
-  // RENDER
-  // ============================================================
+  const copyToClipboard = (text: string, identifier: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(identifier);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  if (!currentUserRole) {
+    return (
+      <div className="p-8 text-center text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-800">
+        {t('Session invalide. Veuillez vous reconnecter.', 'Invalid session. Please log in again.')}
+      </div>
+    );
+  }
+
+  if (isMember) {
+    return (
+      <div className="p-8 text-center text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-800">
+        {t('Accès refusé : les Members ne peuvent pas gérer les comptes.', 'Access denied: Members cannot manage admin credentials.')}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      {/* Toast */}
-      {toastMessage && (
-        <div className={`p-4 rounded-2xl border flex items-center gap-3 text-sm font-semibold shadow-xs ${
-          toastMessage.type === 'success'
-            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
-            : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
-        }`}>
-          {toastMessage.type === 'success'
-            ? <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0" />
-            : <AlertCircle className="w-5 h-5 text-rose-500 shrink-0" />}
-          <span>{toastMessage.message}</span>
-        </div>
-      )}
+      {/* Toast Alert */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            className={`fixed top-6 right-6 z-50 max-w-md p-4 rounded-2xl text-white shadow-2xl flex items-center gap-3 border ${
+              toastMessage.type === 'success' ? 'bg-emerald-600 border-emerald-400' : 'bg-red-600 border-red-400'
+            }`}
+          >
+            <CheckCircle2 className="w-5 h-5 shrink-0" />
+            <p className="text-sm font-medium">{toastMessage.text}</p>
+            <button onClick={() => setToastMessage(null)} className="p-1 hover:bg-black/20 rounded-lg ml-auto text-white">
+              <X className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* BANNER INFO : Secondary Admin */}
-      {!isPrincipalAdmin && currentEmail && (
-        <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-xs text-blue-800 dark:text-blue-200 flex items-start gap-2.5">
-          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-blue-600 dark:text-blue-400" />
-          <div className="flex-1">
-            <p className="font-bold mb-0.5">{t('Accès restreint', 'Restricted Access')}</p>
-            <p>
-              {t('En tant qu\'administrateur secondaire, vous ne voyez que votre propre compte', 'As a secondary administrator, you only see your own account')}
-              {currentEmail && ` (${currentEmail})`}.
-              {t(' Vous pouvez changer votre mot de passe, mais vous ne pouvez pas créer ni supprimer d\'administrateurs.', ' You can change your password, but you cannot create or delete administrators.')}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* BANNER (if session not detected) */}
-      {!currentEmail && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <div>
-            <p className="font-bold mb-0.5">{t('Erreur de session', 'Session Error')}</p>
-            <p>
-              {t('Impossible de détecter votre adresse email. Veuillez vous reconnecter aux paramètres.', 'Unable to detect your email. Please log in to settings again.')}
-              {t(' Aucun administrateur ne sera affiché par mesure de sécurité.', ' No administrators will be displayed for security reasons.')}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800">
+      {/* Header Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-serif font-bold text-[#110195] dark:text-white flex items-center gap-2.5">
-            <Shield className="w-6 h-6 text-[#FC9905]" />
-            <span>{t('Gestion des Administrateurs', 'Administrator Management')}</span>
-          </h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {isPrincipalAdmin
-              ? t('Gérer tous les comptes administrateurs', 'Manage all administrator accounts')
-              : t('Gérer votre propre compte administrateur', 'Manage your own administrator account')}
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2.5">
+              <Users className="w-7 h-7 text-[#110195] dark:text-[#FC9905]" />
+              {t('Gestion des Accès (project_credentials)', 'Access Credentials Management')}
+            </h2>
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+              {admins.length} {t('comptes', 'accounts')}
+            </span>
+          </div>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            {t(
+              'Gérez les identifiants unifiés de la table project_credentials (id, name_user, pin, role).',
+              'Manage unified credentials in project_credentials (id, name_user, pin, role).'
+            )}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
           <button
-            onClick={fetchAdmins}
-            disabled={loading}
-            className="px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
+            onClick={() => setShowRestrictionsGuide(!showRestrictionsGuide)}
+            className="px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-700 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#FC9905]' : ''}`} />
-            <span>{t('Actualiser', 'Refresh')}</span>
+            <Shield className="w-4 h-4 text-[#FC9905]" />
+            <span>{t('Guide des Rôles', 'Role Guide')}</span>
           </button>
 
-          {/* ADD BUTTON : visible only for principal */}
-          {isPrincipalAdmin && (
-            <button
-              onClick={() => {
-                setFormError(''); setNewEmail(''); setNewPassword(''); setConfirmPassword('');
-                setIsAddModalOpen(true);
-              }}
-              className="px-4 py-2.5 bg-[#FC9905] hover:bg-[#E08804] text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2 transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{t('+ Ajouter Admin', '+ Add Admin')}</span>
-            </button>
-          )}
+          <button
+            onClick={() => handleOpenChangePinModal()}
+            className="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-[#FC9905] hover:from-amber-600 hover:to-amber-500 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <KeyRound className="w-4 h-4" />
+            <span>{t('Changer un Code PIN', 'Change PIN')}</span>
+          </button>
+
+          <button
+            onClick={() => handleOpenAddModal(isSuperAdmin ? 'Admin' : 'Member')}
+            className="px-4 py-2.5 bg-[#110195] hover:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>
+              {isSuperAdmin
+                ? t('Ajouter un Utilisateur', 'Add User')
+                : t('Ajouter un Member', 'Add Member')}
+            </span>
+          </button>
         </div>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={t('Rechercher par email...', 'Search by email...')}
-          className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-200 dark:border-gray-800 text-xs outline-none focus:ring-2 focus:ring-[#FC9905] transition-all"
-        />
+      {/* Role Counts Summary Ribbon */}
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+        <div className="p-3.5 sm:p-4 bg-white dark:bg-[#1E293B] rounded-2xl border border-amber-200/80 dark:border-amber-900/40 shadow-xs flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+              <Crown className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">Super Admin</span>
+              <span className="text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white">{superAdminCount}</span>
+            </div>
+          </div>
+          <span className="text-[11px] text-gray-400 hidden sm:inline">{t('Plein contrôle', 'Full access')}</span>
+        </div>
+
+        <div className="p-3.5 sm:p-4 bg-white dark:bg-[#1E293B] rounded-2xl border border-blue-200/80 dark:border-blue-900/40 shadow-xs flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">Admin</span>
+              <span className="text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white">{adminCount}</span>
+            </div>
+          </div>
+          <span className="text-[11px] text-gray-400 hidden sm:inline">{t('Paramètres + Members', 'Settings + Members')}</span>
+        </div>
+
+        <div className="p-3.5 sm:p-4 bg-white dark:bg-[#1E293B] rounded-2xl border border-emerald-200/80 dark:border-emerald-900/40 shadow-xs flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+              <Users className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Member</span>
+              <span className="text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white">{memberCount}</span>
+            </div>
+          </div>
+          <span className="text-[11px] text-gray-400 hidden sm:inline">{t('Paramètres bloqués', 'Settings blocked')}</span>
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-gray-50 dark:bg-gray-900/60 text-gray-500 dark:text-gray-400 font-bold border-b border-gray-100 dark:border-gray-800 uppercase tracking-wider text-[11px]">
-              <tr>
-                <th className="py-3.5 px-4">{t('Administrateur', 'Administrator')}</th>
-                <th className="py-3.5 px-4">{t('Mot de passe', 'Password')}</th>
-                <th className="py-3.5 px-4">{t('Créé le', 'Created')}</th>
-                {/* Role column : visible only for principal */}
-                {isPrincipalAdmin && (
-                  <th className="py-3.5 px-4">{t('Rôle', 'Role')}</th>
-                )}
-                <th className="py-3.5 px-4 text-right">{t('Actions', 'Actions')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-              {loading ? (
-                <tr>
-                  <td colSpan={isPrincipalAdmin ? 5 : 4} className="py-12 text-center text-gray-400">
-                    <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#FC9905]" />
-                    <span>{t('Chargement...', 'Loading...')}</span>
-                  </td>
-                </tr>
-              ) : filteredAdmins.length === 0 ? (
-                <tr>
-                  <td colSpan={isPrincipalAdmin ? 5 : 4} className="py-12 text-center text-gray-400">
-                    <ShieldAlert className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-gray-600" />
-                    <span>{t('Aucun administrateur trouvé.', 'No administrator found.')}</span>
-                  </td>
-                </tr>
-              ) : (
-                filteredAdmins.map((adm) => {
-                  const isCurrent = currentEmail && adm.email.toLowerCase() === currentEmail;
-                  return (
-                    <tr key={adm.id} className="hover:bg-gray-50/80 dark:hover:bg-gray-800/50 transition-colors">
-                      {/* Email */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#110195] to-[#2A17B8] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                            <UserCheck className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                              <span>{adm.email}</span>
-                              {isCurrent && (
-                                <span className="px-2 py-0.5 text-[10px] font-extrabold bg-[#FC9905]/20 text-[#FC9905] rounded-md">
-                                  {t('Vous', 'You')}
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[11px] font-mono text-gray-400">
-                              ID: {adm.id.slice(0, 8)}...
-                            </div>
-                          </div>
-                        </div>
-                      </td>
+      {/* Role Restrictions & Privileges Banner */}
+      <AnimatePresence>
+        {showRestrictionsGuide && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="p-5 rounded-2xl bg-gradient-to-br from-gray-900 via-[#110195]/95 to-slate-900 text-white shadow-xl border border-white/10 relative">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-amber-400/20 text-[#FC9905] flex items-center justify-center">
+                    <Shield className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm tracking-wide text-white">
+                      {t('Matrice des Rôles & Restrictions de Sécurité', 'Role Matrix & Security Restrictions')}
+                    </h3>
+                    <p className="text-[11px] text-gray-300">
+                      {t(
+                        `Connecté en tant que : ${currentActorName} (${currentUserRole})`,
+                        `Logged in as: ${currentActorName} (${currentUserRole})`
+                      )}
+                    </p>
+                  </div>
+                </div>
 
-                      {/* Password */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2">
-                          <div className="flex items-center bg-gray-100 dark:bg-gray-800/70 px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700">
-                            <Lock className="w-3.5 h-3.5 text-gray-400 mr-2 shrink-0" />
-                            <span className="font-mono text-xs text-gray-700 dark:text-gray-300 tracking-wider">
-                              {showPasswords[adm.id] ? (adm.password || t('Non défini', 'Not set')) : '••••••••'}
-                            </span>
-                          </div>
+                <button
+                  onClick={() => setShowRestrictionsGuide(false)}
+                  className="p-1 text-gray-400 hover:text-white rounded-lg transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+                <div className="p-3.5 rounded-xl bg-white/10 backdrop-blur-xs border border-amber-400/30 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Crown className="w-4 h-4 text-amber-400" />
+                    <span className="font-bold text-amber-300 uppercase tracking-wider text-[11px]">Super Admin</span>
+                  </div>
+                  <ul className="space-y-1.5 text-[11px] text-gray-200">
+                    <li className="flex items-start gap-1.5">
+                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{t('Accès complet à tous les onglets (dont PIN module /followup).', 'Full access to all tabs (including module /followup PIN).')}</span>
+                    </li>
+                    <li className="flex items-start gap-1.5">
+                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{t('Peut créer/éditer/supprimer Super Admin, Admin et Member et voir les PINs.', 'Can CRUD Super Admin, Admin & Member and reveal PINs.')}</span>
+                    </li>
+                    <li className="flex items-start gap-1.5 text-amber-300">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                      <span>{t('Protection : Le dernier Super Admin ne peut pas être supprimé.', 'Protection: The last Super Admin cannot be deleted.')}</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-white/10 backdrop-blur-xs border border-blue-400/30 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-blue-400" />
+                    <span className="font-bold text-blue-300 uppercase tracking-wider text-[11px]">Admin</span>
+                  </div>
+                  <ul className="space-y-1.5 text-[11px] text-gray-200">
+                    <li className="flex items-start gap-1.5">
+                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{t('Accès aux onglets Suivi, Historique, Statistiques, Utilisateurs et Admin.', 'Access to Followup, History, Stats, Users & Admin tabs.')}</span>
+                    </li>
+                    <li className="flex items-start gap-1.5">
+                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{t('Peut créer, modifier le PIN et supprimer les comptes Member uniquement.', 'Can create, modify PIN, and delete Member accounts only.')}</span>
+                    </li>
+                    <li className="flex items-start gap-1.5 text-rose-300">
+                      <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                      <span>{t('Restriction : Onglet PIN masqué ; ne peut modifier Admin/Super Admin ni voir les PINs.', 'Restriction: PIN tab hidden; cannot edit Admin/Super Admin or reveal PINs.')}</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-white/10 backdrop-blur-xs border border-emerald-400/30 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Users className="w-4 h-4 text-emerald-400" />
+                    <span className="font-bold text-emerald-300 uppercase tracking-wider text-[11px]">Member</span>
+                  </div>
+                  <ul className="space-y-1.5 text-[11px] text-gray-200">
+                    <li className="flex items-start gap-1.5">
+                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{t('Accès au module /followup via le PIN partagé du site.', 'Access to /followup module via shared site PIN.')}</span>
+                    </li>
+                    <li className="flex items-start gap-1.5 text-rose-300">
+                      <Lock className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                      <span>{t('Restriction : Accès aux paramètres /followup/setting strictement bloqué.', 'Restriction: Access to /followup/setting is strictly blocked.')}</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Search Card */}
+      <div className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="relative w-full sm:w-96">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                isSuperAdmin
+                  ? t('Rechercher par nom, PIN, rôle ou id...', 'Search by name, PIN, role or id...')
+                  : t('Rechercher par nom, rôle ou id...', 'Search by name, role or id...')
+              }
+              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-[#110195] outline-none text-gray-900 dark:text-white"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3 self-end sm:self-auto">
+            <span className="text-xs font-semibold text-gray-500">
+              {filteredAdmins.length} {t('résultat(s)', 'result(s)')} / {admins.length} total
+            </span>
+            <button
+              onClick={() => fetchAdmins(true)}
+              disabled={isRefreshing}
+              className="p-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-100 disabled:opacity-50 cursor-pointer transition-colors"
+              title={t('Actualiser project_credentials', 'Refresh project_credentials')}
+            >
+              <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#FC9905]' : ''}`} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Credentials Table */}
+      <div className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+        {isLoading ? (
+          <div className="py-20 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-8 h-8 text-[#FC9905] animate-spin" />
+            <p className="text-sm font-medium text-gray-500">
+              {t('Chargement des identifiants (project_credentials)...', 'Loading credentials...')}
+            </p>
+          </div>
+        ) : filteredAdmins.length === 0 ? (
+          <div className="py-16 flex flex-col items-center justify-center text-center px-4">
+            <Users className="w-10 h-10 text-gray-300 dark:text-gray-600 mb-3" />
+            <h4 className="text-base font-bold text-gray-900 dark:text-white mb-1">
+              {t('Aucun identifiant trouvé', 'No credentials found')}
+            </h4>
+            <p className="text-xs text-gray-500 mb-4">
+              {t('Aucun compte ne correspond à votre recherche.', 'No accounts match your search filter.')}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-50 dark:bg-gray-800/60 text-gray-600 dark:text-gray-300 border-b border-gray-100 dark:border-gray-800 text-xs uppercase font-semibold">
+                <tr>
+                  <th className="px-5 py-4 w-40">
+                    <span className="font-mono text-gray-500 dark:text-gray-400">id</span>
+                  </th>
+                  <th className="px-5 py-4">
+                    <span className="font-mono text-gray-500 dark:text-gray-400">name_user</span>
+                  </th>
+                  <th className="px-5 py-4">
+                    <span className="font-mono text-gray-500 dark:text-gray-400">pin</span>
+                  </th>
+                  <th className="px-5 py-4">
+                    <span className="font-mono text-gray-500 dark:text-gray-400">role</span>
+                  </th>
+                  <th className="px-5 py-4 text-right">{t('Actions', 'Actions')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {filteredAdmins.map((admin) => {
+                  const isVisible = !!visiblePins[admin.id];
+                  const normalizedTargetRole = normalizeAdminRole(admin.role);
+                  const isItemSuperAdmin = normalizedTargetRole === 'Super Admin';
+                  const isItemMember = normalizedTargetRole === 'Member';
+                  const currentPin = admin.pinCode || admin.pin || '';
+
+                  const canEditThisUser = canEditTarget(admin.role);
+                  const canDeleteThisUser = canEditTarget(admin.role) && (!isItemSuperAdmin || superAdminCount > 1);
+                  const canChangePinThisUser = canEditTarget(admin.role);
+
+                  return (
+                    <tr key={admin.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            title={admin.id}
+                            className="font-mono text-xs px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold border border-gray-200/80 dark:border-gray-700/80"
+                          >
+                            {admin.id.length > 13
+                              ? `${admin.id.substring(0, 6)}...${admin.id.substring(admin.id.length - 4)}`
+                              : admin.id}
+                          </span>
                           <button
                             type="button"
-                            onClick={() => toggleShowPassword(adm.id)}
-                            className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors cursor-pointer"
+                            onClick={() => copyToClipboard(admin.id, `id-${admin.id}`)}
+                            className="p-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                            title={t("Copier l'UUID", 'Copy UUID')}
                           >
-                            {showPasswords[adm.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            {copiedId === `id-${admin.id}` ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-500" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
                           </button>
                         </div>
                       </td>
 
-                      {/* Created At */}
-                      <td className="py-3.5 px-4 font-medium text-gray-600 dark:text-gray-300">
-                        {adm.created_at
-                          ? new Date(adm.created_at).toLocaleDateString(t('fr-FR', 'en-US'), {
-                              year: 'numeric', month: 'short', day: 'numeric',
-                            })
-                          : 'N/A'}
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm text-white shadow-xs ${
+                              isItemSuperAdmin
+                                ? 'bg-gradient-to-br from-amber-500 to-orange-600'
+                                : isItemMember
+                                ? 'bg-gradient-to-br from-emerald-600 to-teal-700'
+                                : 'bg-gradient-to-br from-[#110195] to-blue-700'
+                            }`}
+                          >
+                            {admin.nameUser.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <span className="font-bold text-gray-900 dark:text-white block text-sm">
+                              {admin.nameUser}
+                            </span>
+                            <span className="text-[11px] text-gray-400">
+                              {admin.createdAt ? new Date(admin.createdAt).toLocaleDateString() : t('Actif', 'Active')}
+                            </span>
+                          </div>
+                        </div>
                       </td>
 
-                      {/* Role : visible only for principal */}
-                      {isPrincipalAdmin && (
-                        <td className="py-3.5 px-4">
-                          <select
-                            value={adm.role === 'principal' ? 'principal' : 'secondary'}
-                            onChange={(e) => handleRoleChange(adm.id, adm.email, e.target.value as 'principal' | 'secondary')}
-                            disabled={updatingRoleId === adm.id || isCurrent}
-                            className={`px-2.5 py-1 rounded-xl border text-xs font-bold outline-none cursor-pointer transition-all ${
-                              adm.role === 'principal'
-                                ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30'
-                                : 'bg-blue-500/10 text-blue-800 dark:text-blue-300 border-blue-500/20'
-                            } disabled:opacity-50`}
-                          >
-                            <option value="secondary">{t('Secondaire', 'Secondary')}</option>
-                            <option value="principal">{t('Principal', 'Principal')}</option>
-                          </select>
-                        </td>
-                      )}
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <div className="px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 font-mono font-bold text-sm tracking-widest text-gray-900 dark:text-white min-w-[90px] text-center flex items-center justify-center">
+                            {isSuperAdmin && isVisible ? currentPin || '••••••' : '••••••'}
+                          </div>
 
-                      {/* Actions */}
-                      <td className="py-3.5 px-4 text-right">
+                          {isSuperAdmin && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => togglePinVisibility(admin.id)}
+                                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                                title={isVisible ? t('Masquer le PIN', 'Hide PIN') : t('Afficher le PIN', 'Show PIN')}
+                              >
+                                {isVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => copyToClipboard(currentPin, `pin-${admin.id}`)}
+                                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                                title={t('Copier le PIN', 'Copy PIN')}
+                              >
+                                {copiedId === `pin-${admin.id}` ? (
+                                  <Check className="w-4 h-4 text-emerald-500" />
+                                ) : (
+                                  <Copy className="w-4 h-4" />
+                                )}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        {isItemSuperAdmin ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60 shadow-xs">
+                            <Crown className="w-3.5 h-3.5 text-amber-600" />
+                            Super Admin
+                          </span>
+                        ) : isItemMember ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40">
+                            <Users className="w-3.5 h-3.5 text-emerald-600" />
+                            Member
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800/40">
+                            <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                            Admin
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="px-5 py-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-2">
-                          {/* Change password : allowed if principal OR if own account */}
-                          {(isPrincipalAdmin || isCurrent) && (
+                          {canChangePinThisUser && (
                             <button
-                              onClick={() => {
-                                setSelectedAdmin(adm);
-                                setEditPassword(''); setEditConfirmPassword(''); setFormError('');
-                                setIsPasswordModalOpen(true);
-                              }}
-                              className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                              onClick={() => handleOpenChangePinModal(admin, isSuperAdmin ? currentPin : undefined)}
+                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50 border border-amber-200/60 dark:border-amber-800/40"
                             >
-                              <Key className="w-3.5 h-3.5" />
-                              <span>{t('Mot de passe', 'Password')}</span>
+                              <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                              <span>{t('Changer PIN', 'Change PIN')}</span>
                             </button>
                           )}
 
-                          {/* Delete : visible only for principal AND not self */}
-                          {isPrincipalAdmin && !isCurrent && (
+                          {canEditThisUser && (
                             <button
-                              onClick={() => {
-                                setSelectedAdmin(adm);
-                                setIsDeleteModalOpen(true);
-                              }}
-                              className="p-2 rounded-xl text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                              onClick={() => handleOpenEditModal(admin)}
+                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer text-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50 border border-blue-200/60 dark:border-blue-800/40"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Edit3 className="w-3.5 h-3.5" />
+                              <span>{t('Modifier', 'Edit')}</span>
                             </button>
+                          )}
+
+                          {canEditThisUser && (
+                            <button
+                              onClick={() => handleRequestDelete(admin)}
+                              disabled={!canDeleteThisUser}
+                              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                                canDeleteThisUser
+                                  ? 'cursor-pointer text-rose-700 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50 border border-rose-200/60 dark:border-rose-800/40'
+                                  : 'text-gray-400 bg-gray-100 dark:bg-gray-800/50 cursor-not-allowed opacity-50'
+                              }`}
+                              title={
+                                isItemSuperAdmin && superAdminCount <= 1
+                                  ? t('Impossible de supprimer le dernier Super Admin', 'Cannot delete the last Super Admin')
+                                  : t('Supprimer de project_credentials', 'Delete credential')
+                              }
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>{t('Supprimer', 'Delete')}</span>
+                            </button>
+                          )}
+
+                          {!canEditThisUser && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800/60">
+                              <Lock className="w-3 h-3" />
+                              <span>{t('Protégé', 'Protected')}</span>
+                            </span>
                           )}
                         </div>
                       </td>
                     </tr>
                   );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
-      {/* === MODALS === */}
-
-      {/* CREATE ADMIN MODAL — visible only if principal */}
-      {isAddModalOpen && isPrincipalAdmin && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
-          <div className="bg-white dark:bg-[#1E293B] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-200 dark:border-gray-800 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3 border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-[#110195]/10 text-[#110195] rounded-xl">
-                  <Shield className="w-5 h-5" />
+      {/* Change PIN Modal */}
+      <AnimatePresence>
+        {isChangePinModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-2xl border border-amber-200 dark:border-amber-800/60 w-full max-w-md overflow-hidden"
+            >
+              <div className="p-5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-gradient-to-r from-amber-500/10 via-transparent to-transparent">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                    <KeyRound className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                      {t('Changer de Code PIN', 'Change PIN Code')}
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      {targetPinAdmin
+                        ? t(`Pour le compte : ${targetPinAdmin.nameUser}`, `For account: ${targetPinAdmin.nameUser}`)
+                        : t("Mise à jour via l'ancien code PIN", 'Update via current PIN')}
+                    </p>
+                  </div>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white font-serif">
-                  {t('Ajouter un Administrateur', 'Add Administrator')}
-                </h3>
+                <button
+                  onClick={() => setIsChangePinModalOpen(false)}
+                  className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button onClick={() => setIsAddModalOpen(false)} className="p-1 text-gray-400 hover:text-gray-600 cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            <form onSubmit={handleCreateAdmin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  {t('Adresse email *', 'Email Address *')}
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <form onSubmit={handleChangePinSubmit} className="p-5 space-y-4">
+                {changePinError && (
+                  <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{changePinError}</span>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                    {t('Ancien Code PIN (Actuel) *', 'Current Old PIN *')}
+                  </label>
+                  <div className="relative">
+                    <Key className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type={showOldPin ? 'text' : 'password'}
+                      inputMode="numeric"
+                      required
+                      autoFocus={!targetPinAdmin}
+                      maxLength={6}
+                      value={changePinData.oldPin}
+                      onKeyDown={handleNumericKeyDown}
+                      onChange={(e) => setChangePinData({ ...changePinData, oldPin: e.target.value.replace(/[^0-9]/g, '').slice(0, 6) })}
+                      placeholder="••••••"
+                      className="w-full pl-10 pr-10 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowOldPin(!showOldPin)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                    >
+                      {showOldPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                    {t('Nouveau Code PIN (6 chiffres) *', 'New PIN Code (6 digits) *')}
+                  </label>
+                  <div className="relative">
+                    <KeyRound className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type={showNewPin ? 'text' : 'password'}
+                      inputMode="numeric"
+                      required
+                      autoFocus={!!targetPinAdmin}
+                      maxLength={6}
+                      value={changePinData.newPin}
+                      onKeyDown={handleNumericKeyDown}
+                      onChange={(e) => setChangePinData({ ...changePinData, newPin: e.target.value.replace(/[^0-9]/g, '').slice(0, 6) })}
+                      placeholder="••••••"
+                      className="w-full pl-10 pr-10 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPin(!showNewPin)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                    >
+                      {showNewPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                    {t('Confirmer le Nouveau Code PIN *', 'Confirm New PIN *')}
+                  </label>
+                  <div className="relative">
+                    <CheckCircle2 className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type={showConfirmPin ? 'text' : 'password'}
+                      inputMode="numeric"
+                      required
+                      maxLength={6}
+                      value={changePinData.confirmPin}
+                      onKeyDown={handleNumericKeyDown}
+                      onChange={(e) => setChangePinData({ ...changePinData, confirmPin: e.target.value.replace(/[^0-9]/g, '').slice(0, 6) })}
+                      placeholder="••••••"
+                      className="w-full pl-10 pr-10 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPin(!showConfirmPin)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                    >
+                      {showConfirmPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2.5 pt-4 border-t border-gray-100 dark:border-gray-800">
+                  <button
+                    type="button"
+                    onClick={() => setIsChangePinModalOpen(false)}
+                    className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 rounded-xl cursor-pointer"
+                  >
+                    {t('Annuler', 'Cancel')}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      isChangingPin ||
+                      changePinData.oldPin.length !== 6 ||
+                      changePinData.newPin.length !== 6 ||
+                      changePinData.confirmPin.length !== 6
+                    }
+                    className="px-4 py-2 bg-gradient-to-r from-amber-500 to-[#FC9905] hover:from-amber-600 hover:to-amber-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 disabled:opacity-50 shadow-md cursor-pointer"
+                  >
+                    {isChangingPin ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                    <span>{t('Mettre à jour le PIN', 'Update PIN')}</span>
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Add / Edit Credential Modal */}
+      <AnimatePresence>
+        {isModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-800 w-full max-w-md overflow-hidden"
+            >
+              <div className="p-5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                      editingAdmin
+                        ? 'bg-blue-500/10 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
+                        : 'bg-[#110195]/10 dark:bg-blue-900/30 text-[#110195] dark:text-blue-400'
+                    }`}
+                  >
+                    {editingAdmin ? <Edit3 className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                      {editingAdmin
+                        ? t("Modifier l'Identifiant", 'Edit Credential')
+                        : t('Ajouter un Identifiant', 'Add Credential')}
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      {editingAdmin
+                        ? t('Mise à jour de name_user et du role', 'Update name_user and role')
+                        : t('Enregistre dans project_credentials', 'Saves to project_credentials')}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveAdmin} className="p-5 space-y-4">
+                {formError && (
+                  <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                    {t('Nom / name_user *', 'User Name / name_user *')}
+                  </label>
                   <input
-                    type="email"
-                    value={newEmail}
-                    onChange={(e) => setNewEmail(e.target.value)}
-                    placeholder="admin@overseastaffing.com"
+                    type="text"
                     required
-                    className="w-full pl-9 pr-3 py-2.5 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-medium outline-none focus:ring-2 focus:ring-[#FC9905]"
+                    autoFocus
+                    maxLength={50}
+                    value={formData.nameUser}
+                    onKeyDown={handleNameKeyDown}
+                    onChange={(e) =>
+                      setFormData({ ...formData, nameUser: filterAllowedInput(e.target.value, 'name').slice(0, 50) })
+                    }
+                    placeholder="ex: JOHN DOE"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold uppercase outline-none focus:ring-2 focus:ring-[#110195] text-gray-900 dark:text-white"
                   />
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  {t('Mot de passe (Min. 8 car.) *', 'Password (Min. 8 chars) *')}
-                </label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-medium outline-none focus:ring-2 focus:ring-[#FC9905]"
-                />
-              </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                    {t('Rôle / role *', 'Role / role *')}
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, role: 'Member' })}
+                      className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                        formData.role === 'Member'
+                          ? 'bg-emerald-50 border-emerald-500 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 ring-2 ring-emerald-500/20'
+                          : 'bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-800 dark:border-gray-700'
+                      }`}
+                    >
+                      <Users className="w-4 h-4 text-emerald-600" />
+                      <span>Member</span>
+                    </button>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  {t('Confirmer le mot de passe *', 'Confirm Password *')}
-                </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-medium outline-none focus:ring-2 focus:ring-[#FC9905]"
-                />
-              </div>
+                    <button
+                      type="button"
+                      disabled={!isSuperAdmin}
+                      onClick={() => {
+                        if (isSuperAdmin) setFormData({ ...formData, role: 'Admin' });
+                      }}
+                      className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all ${
+                        !isSuperAdmin
+                          ? 'opacity-40 cursor-not-allowed bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-400'
+                          : formData.role === 'Admin'
+                          ? 'bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 ring-2 ring-blue-500/20 cursor-pointer'
+                          : 'bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-800 dark:border-gray-700 cursor-pointer'
+                      }`}
+                    >
+                      <ShieldCheck className="w-4 h-4 text-blue-600" />
+                      <span>Admin</span>
+                    </button>
 
-              {formError && (
-                <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 rounded-xl text-xs font-semibold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{formError}</span>
+                    <button
+                      type="button"
+                      disabled={!isSuperAdmin}
+                      onClick={() => {
+                        if (isSuperAdmin) setFormData({ ...formData, role: 'Super Admin' });
+                      }}
+                      className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all ${
+                        !isSuperAdmin
+                          ? 'opacity-40 cursor-not-allowed bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-400'
+                          : formData.role === 'Super Admin'
+                          ? 'bg-amber-50 border-amber-500 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 ring-2 ring-amber-500/20 cursor-pointer'
+                          : 'bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-800 dark:border-gray-700 cursor-pointer'
+                      }`}
+                    >
+                      <Crown className="w-4 h-4 text-amber-600" />
+                      <span>Super Admin</span>
+                    </button>
+                  </div>
+                  {!isSuperAdmin && (
+                    <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
+                      <Lock className="w-3 h-3" />
+                      {t(
+                        'Seul un Super Admin peut attribuer les rôles Admin ou Super Admin.',
+                        'Only a Super Admin can assign Admin or Super Admin roles.'
+                      )}
+                    </p>
+                  )}
                 </div>
-              )}
 
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-xs font-bold rounded-xl cursor-pointer"
-                >
-                  {t('Annuler', 'Cancel')}
-                </button>
-                <button
-                  type="submit"
-                  disabled={formSaving}
-                  className="px-5 py-2 bg-[#FC9905] hover:bg-[#E08804] text-white text-xs font-bold rounded-xl shadow-md cursor-pointer flex items-center gap-2"
-                >
-                  {formSaving && <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
-                  <span>{t('Créer', 'Create')}</span>
-                </button>
-              </div>
-            </form>
+                {!editingAdmin ? (
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                      {t('Code PIN Initial (6 chiffres) *', 'Initial PIN Code (6 digits) *')}
+                    </label>
+                    <div className="relative">
+                      <Key className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        required
+                        maxLength={6}
+                        value={formData.pinCode}
+                        onKeyDown={handleNumericKeyDown}
+                        onChange={(e) => setFormData({ ...formData, pinCode: e.target.value.replace(/[^0-9]/g, '').slice(0, 6) })}
+                        placeholder="••••••"
+                        className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-[#110195] text-gray-900 dark:text-white"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200/80 dark:border-gray-700/80 flex items-center justify-between">
+                    <div>
+                      <span className="text-xs font-bold text-gray-700 dark:text-gray-300 block">
+                        {t('Code PIN de Sécurité', 'Security PIN')}
+                      </span>
+                      <span className="text-[11px] text-gray-500 font-mono">••••••</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const currentPin = editingAdmin.pinCode || editingAdmin.pin || '';
+                        setIsModalOpen(false);
+                        handleOpenChangePinModal(editingAdmin, isSuperAdmin ? currentPin : undefined);
+                      }}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/80 flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                      <span>{t('Modifier le PIN', 'Edit PIN')}</span>
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex justify-end gap-2.5 pt-4 border-t border-gray-100 dark:border-gray-800">
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 rounded-xl cursor-pointer"
+                  >
+                    {t('Annuler', 'Cancel')}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || !formData.nameUser.trim() || (!editingAdmin && formData.pinCode.length !== 6)}
+                    className="px-4 py-2 bg-[#110195] hover:bg-blue-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 disabled:opacity-50 shadow-md cursor-pointer"
+                  >
+                    {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                    <span>{editingAdmin ? t('Mettre à jour', 'Save Changes') : t('Enregistrer', 'Save Credential')}</span>
+                  </button>
+                </div>
+              </form>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
-      {/* UPDATE PASSWORD MODAL */}
-      {isPasswordModalOpen && selectedAdmin && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
-          <div className="bg-white dark:bg-[#1E293B] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-200 dark:border-gray-800 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3 border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-amber-500/10 text-amber-600 rounded-xl">
-                  <Key className="w-5 h-5" />
+      {/* Delete Confirmation Modal */}
+      <AnimatePresence>
+        {deletingAdmin && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-2xl border border-red-200 dark:border-red-900/50 w-full max-w-md overflow-hidden p-6"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 flex items-center justify-center mb-4">
+                <Trash2 className="w-6 h-6" />
+              </div>
+
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                {t('Supprimer de project_credentials ?', 'Delete from project_credentials?')}
+              </h3>
+
+              <div className="p-3 bg-gray-50 dark:bg-gray-800/80 rounded-xl mb-3 space-y-1 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-gray-400">id :</span>
+                  <span className="font-mono text-gray-700 dark:text-gray-300 font-semibold">{deletingAdmin.id}</span>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white font-serif">
-                  {t('Changer le mot de passe', 'Change Password')}
-                </h3>
-              </div>
-              <button onClick={() => setIsPasswordModalOpen(false)} className="p-1 text-gray-400 hover:text-gray-600 cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {t('Mise à jour du mot de passe pour', 'Updating password for')} <span className="font-bold text-gray-800 dark:text-gray-200">{selectedAdmin.email}</span>
-            </p>
-
-            <form onSubmit={handleUpdatePassword} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  {t('Nouveau mot de passe *', 'New Password *')}
-                </label>
-                <input
-                  type="password"
-                  value={editPassword}
-                  onChange={(e) => setEditPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-medium outline-none focus:ring-2 focus:ring-[#FC9905]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  {t('Confirmer le mot de passe *', 'Confirm Password *')}
-                </label>
-                <input
-                  type="password"
-                  value={editConfirmPassword}
-                  onChange={(e) => setEditConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-medium outline-none focus:ring-2 focus:ring-[#FC9905]"
-                />
-              </div>
-
-              {formError && (
-                <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 rounded-xl text-xs font-semibold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{formError}</span>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">name_user :</span>
+                  <span className="font-bold text-gray-900 dark:text-white">{deletingAdmin.nameUser}</span>
                 </div>
-              )}
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsPasswordModalOpen(false)}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-xs font-bold rounded-xl cursor-pointer"
-                >
-                  {t('Annuler', 'Cancel')}
-                </button>
-                <button
-                  type="submit"
-                  disabled={formSaving}
-                  className="px-5 py-2 bg-[#FC9905] hover:bg-[#E08804] text-white text-xs font-bold rounded-xl shadow-md cursor-pointer flex items-center gap-2"
-                >
-                  {formSaving && <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
-                  <span>{t('Changer', 'Change')}</span>
-                </button>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">role :</span>
+                  <span className="font-semibold text-blue-600">{deletingAdmin.role}</span>
+                </div>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
 
-      {/* DELETE MODAL — visible only if principal */}
-      {isDeleteModalOpen && selectedAdmin && isPrincipalAdmin && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
-          <div className="bg-white dark:bg-[#1E293B] rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-gray-200 dark:border-gray-800 space-y-4 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 mx-auto flex items-center justify-center">
-              <Trash2 className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t('Confirmer la suppression', 'Confirm Deletion')}</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                {t('Supprimer l\'administrateur', 'Delete administrator')} <span className="font-bold">{selectedAdmin.email}</span> ?
+              <p className="text-xs text-gray-600 dark:text-gray-300 mb-4 leading-relaxed">
+                {t(
+                  'Cette action supprimera définitivement cet identifiant de la table project_credentials.',
+                  'This action will permanently delete this credential from project_credentials.'
+                )}
               </p>
-            </div>
-            <div className="flex items-center justify-center gap-2 pt-2">
-              <button
-                onClick={() => setIsDeleteModalOpen(false)}
-                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-xs font-bold rounded-xl cursor-pointer"
-              >
-                {t('Annuler', 'Cancel')}
-              </button>
-              <button
-                onClick={handleDeleteAdmin}
-                disabled={formSaving}
-                className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-md cursor-pointer flex items-center gap-1.5"
-              >
-                {formSaving && <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
-                <span>{t('Supprimer', 'Delete')}</span>
-              </button>
-            </div>
+
+              <div className="flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDeletingAdmin(null)}
+                  className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
+                >
+                  {t('Annuler', 'Cancel')}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmDelete}
+                  disabled={isDeleting}
+                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-md"
+                >
+                  {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                  <span>{t('Supprimer définitivement', 'Delete Forever')}</span>
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }
+
+export { FollowupAdminTab };

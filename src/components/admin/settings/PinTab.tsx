@@ -55,21 +55,6 @@ export default function PinTab({ adminEmail }: PinTabProps) {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  const pinCards: { key: PinTypeKey; title: string; subtitle: string; path: string }[] = [
-    {
-      key: 'register_pin',
-      title: isFr ? 'Register PIN (Accès Employés)' : 'Register PIN (Employee Access)',
-      subtitle: isFr ? 'Protection de la page de gestion et enregistrement des employés (/admin/register)' : 'Protection for employee management and registration (/admin/register)',
-      path: '/admin/register',
-    },
-    {
-      key: 'form_pin',
-      title: isFr ? 'Form PIN (Candidature)' : 'Form PIN (Applications)',
-      subtitle: isFr ? 'Code de sécurité requis pour soumettre un formulaire de candidature (/form)' : 'Security code required to submit application forms (/form)',
-      path: '/form',
-    },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Toast Banner */}
@@ -104,27 +89,53 @@ export default function PinTab({ adminEmail }: PinTabProps) {
 
       {/* PIN List */}
       <div className="grid grid-cols-1 gap-4">
-        {pinCards.map((card) => {
-          const rawValue = pins[card.key] || '••••';
-          const isVisible = showPins[card.key];
+        {/* Unified Register PIN info card */}
+        <div className="p-5 bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="p-3 bg-[#110195]/10 dark:bg-blue-950/60 text-[#110195] dark:text-[#FC9905] rounded-xl shrink-0 mt-0.5">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                  {isFr ? 'Register PIN (Accès Employés)' : 'Register PIN (Employee Access)'}
+                </h3>
+                <span className="px-2 py-0.5 text-[10px] font-mono bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-md">
+                  project_credentials
+                </span>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                {isFr
+                  ? "L'accès à /admin/register et à ses paramètres est désormais protégé par les codes PIN individuels de l'équipe (table project_credentials). Rendez-vous dans l'onglet Identifiants Admin des paramètres Projets pour gérer les membres et leurs PINs."
+                  : 'Access to /admin/register and its settings is secured by individual team PINs (project_credentials). Go to the Admin Credentials tab in Project Settings to manage members and PINs.'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Public Form PIN Card */}
+        {(() => {
+          const rawValue = pins.form_pin || '••••';
+          const isVisible = showPins.form_pin;
 
           return (
-            <div
-              key={card.key}
-              className="p-5 bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-sm hover:border-[#FC9905]/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
-            >
+            <div className="p-5 bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-sm hover:border-[#FC9905]/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-start gap-3.5">
                 <div className="p-3 bg-[#110195]/10 dark:bg-blue-950/60 text-[#110195] dark:text-[#FC9905] rounded-xl shrink-0 mt-0.5">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-gray-900 dark:text-white">{card.title}</h3>
+                    <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                      {isFr ? 'Form PIN (Candidature)' : 'Form PIN (Applications)'}
+                    </h3>
                     <span className="px-2 py-0.5 text-[10px] font-mono bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded-md">
-                      {card.path}
+                      /form & /formmedical
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{card.subtitle}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    {isFr ? 'Code de sécurité requis pour soumettre un formulaire de candidature (/form)' : 'Security code required to submit application forms (/form)'}
+                  </p>
 
                   <div className="mt-3 flex items-center gap-3">
                     <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">{isFr ? 'PIN actuel :' : 'Current PIN:'}</span>
@@ -138,7 +149,7 @@ export default function PinTab({ adminEmail }: PinTabProps) {
               <div className="flex items-center gap-2 self-end md:self-center shrink-0">
                 <button
                   type="button"
-                  onClick={() => toggleShow(card.key)}
+                  onClick={() => toggleShow('form_pin')}
                   className="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                   title={isVisible ? (isFr ? 'Masquer' : 'Hide') : (isFr ? 'Afficher' : 'Show')}
                 >
@@ -148,7 +159,7 @@ export default function PinTab({ adminEmail }: PinTabProps) {
 
                 <button
                   type="button"
-                  onClick={() => setEditingPin(card.key)}
+                  onClick={() => setEditingPin('form_pin')}
                   className="px-3.5 py-2 rounded-xl bg-[#FC9905]/10 hover:bg-[#FC9905]/20 text-[#FC9905] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer border border-[#FC9905]/30"
                 >
                   <Edit className="w-4 h-4" />
@@ -157,7 +168,7 @@ export default function PinTab({ adminEmail }: PinTabProps) {
               </div>
             </div>
           );
-        })}
+        })()}
       </div>
 
       {/* Auto-Lock Inactivity Configuration for Register */}

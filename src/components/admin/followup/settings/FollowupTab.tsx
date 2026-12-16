@@ -44,25 +44,22 @@ export default function FollowupTab({ adminEmail }: FollowupTabProps) {
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
   // Session & Rôles
-  const session = JSON.parse(
-    sessionStorage.getItem('followup_settings_session') ||
-    sessionStorage.getItem('super_admin_session') ||
-    sessionStorage.getItem('project_session') ||
-    '{}'
-  );
+  const session = (() => {
+    try {
+      const raw = sessionStorage.getItem('followup_settings_session');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  })();
   const currentEmail = (session?.nameUser || session?.email || adminEmail || '').toLowerCase().trim();
   const currentRole = String(session?.role || '').toLowerCase().trim();
 
-  const PRINCIPAL_ROLES = ['principal', 'superadmin', 'super admin', 'supreme admin', 'supreme'];
-  const PRINCIPAL_EMAILS = ['mikethompson@overseastaffingsolutions.com', 'rodney@overseastaffingsolutions.com'];
-  const isPrincipal = PRINCIPAL_ROLES.includes(currentRole) || PRINCIPAL_EMAILS.includes(currentEmail);
+  const PRINCIPAL_ROLES = ['principal', 'superadmin', 'super admin', 'supreme admin', 'supreme', 'admin', 'super'];
+  const isPrincipal = PRINCIPAL_ROLES.includes(currentRole);
 
   // Auth vérifiée dans le settings
-  const isAuthVerified = (() => {
-    try {
-      return sessionStorage.getItem('followup_settings_authenticated') === 'true';
-    } catch { return false; }
-  })();
+  const isAuthVerified = Boolean(session?.nameUser && isPrincipal);
 
   // Suppression & Approbation
   const [deleteConfirm, setDeleteConfirm] = useState<{

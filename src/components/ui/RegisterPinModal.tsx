@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, X, Loader2, Check, AlertCircle } from 'lucide-react';
 import { siteService } from '../../services/siteService';
+import { useLanguage } from '../../LanguageContext';
 
 export interface RegisterPinModalProps {
   onSuccess: () => void;
@@ -21,6 +22,14 @@ export function RegisterPinModal({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  let isFr = false;
+  try {
+    const langContext = useLanguage();
+    isFr = langContext?.language === 'FR';
+  } catch {
+    isFr = typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('fr');
+  }
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -48,7 +57,7 @@ export function RegisterPinModal({
 
     const cleanPin = pin.replace(/[^0-9]/g, '').trim();
     if (!cleanPin) {
-      setError('Please enter your PIN.');
+      setError(isFr ? 'Code PIN requis' : 'Please enter your PIN.');
       return;
     }
 
@@ -56,14 +65,14 @@ export function RegisterPinModal({
     setError('');
 
     try {
-      const isValid = await siteService.verifyRegisterPin(cleanPin);
+      const ok = await siteService.verifyRegisterPin(cleanPin);
 
-      if (isValid) {
+      if (ok) {
         setError('');
         setPin('');
         onSuccess();
       } else {
-        setError('Invalid PIN code.');
+        setError(isFr ? 'Code PIN invalide' : 'Invalid PIN code.');
         setPin('');
         setTimeout(() => {
           inputRef.current?.focus();
@@ -71,7 +80,7 @@ export function RegisterPinModal({
       }
     } catch (err) {
       console.error('Error verifying register PIN:', err);
-      setError('Verification error. Please try again.');
+      setError(isFr ? 'Erreur de vérification. Veuillez réessayer.' : 'Verification error. Please try again.');
       setPin('');
     } finally {
       setLoading(false);
@@ -107,7 +116,7 @@ export function RegisterPinModal({
               Register Access
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Enter your 6-digit PIN to continue
+              {isFr ? 'Saisissez le code PIN Register pour continuer' : 'Enter the Register PIN to continue'}
             </p>
           </div>
         </div>

@@ -15,19 +15,16 @@ interface FollowupSidebarProps {
   onMobileMenuClose: () => void;
   adminEmail: string;
   adminRole: string;
+  isSuperAdmin?: boolean;
   onLogout: () => void;
 }
 
 export function FollowupSidebar({
   activeTab, onTabChange, isMobileMenuOpen, onMobileMenuClose,
-  adminEmail, adminRole, onLogout,
+  adminEmail, adminRole, isSuperAdmin, onLogout,
 }: FollowupSidebarProps) {
   const { language, setLanguage, t } = useFollowupLanguage();
 
-  const PRINCIPAL_EMAILS = [
-    'mikethompson@overseastaffingsolutions.com',
-    'rodney@overseastaffingsolutions.com',
-  ];
   const PRINCIPAL_ROLES = [
     'principal',
     'superadmin',
@@ -36,9 +33,8 @@ export function FollowupSidebar({
     'supreme',
   ];
 
-  const cleanEmail = (adminEmail || '').trim().toLowerCase();
   const cleanRole = (adminRole || '').trim().toLowerCase();
-  const isPrincipal = PRINCIPAL_EMAILS.includes(cleanEmail) || PRINCIPAL_ROLES.includes(cleanRole);
+  const isSuper = isSuperAdmin ?? PRINCIPAL_ROLES.includes(cleanRole);
 
   const navItems = [
     {
@@ -49,14 +45,14 @@ export function FollowupSidebar({
       color: 'text-[#110195] dark:text-[#FC9905]',
       bgActive: 'bg-[#110195]/10 dark:bg-blue-950/60 text-[#110195] dark:text-blue-200 border-blue-300 dark:border-blue-700/60',
     },
-    {
+    ...(isSuper ? [{
       id: 'pin' as FollowupSettingsTab,
       label: t('PIN', 'PIN'),
-      subtitle: t('Code PIN & Verrouillage auto', 'PIN code & Auto-lock'),
+      subtitle: t('PIN module & Verrouillage auto', 'Module PIN & Auto-lock'),
       icon: Lock,
       color: 'text-[#FC9905]',
       bgActive: 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-400 dark:border-amber-600/60',
-    },
+    }] : []),
     {
       id: 'history' as FollowupSettingsTab,
       label: t('Historique', 'History'),
@@ -73,19 +69,18 @@ export function FollowupSidebar({
       color: 'text-[#FC9905]',
       bgActive: 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-400 dark:border-amber-600/60',
     },
-    // Show 'users' tab if principal admin
-    ...(isPrincipal ? [{
+    {
       id: 'users' as FollowupSettingsTab,
       label: t('Utilisateurs', 'Users'),
       subtitle: t('Applicants & Usernames', 'Applicants & Usernames'),
       icon: Users,
       color: 'text-purple-600 dark:text-purple-400',
       bgActive: 'bg-purple-500/15 text-purple-900 dark:text-purple-200 border-purple-400 dark:border-purple-600/60',
-    }] : []),
+    },
     {
       id: 'admin' as FollowupSettingsTab,
       label: t('Admin', 'Admin'),
-      subtitle: t('Gestion des administrateurs', 'Administrators management'),
+      subtitle: t('Comptes & PINs (project_credentials)', 'Accounts & PINs (project_credentials)'),
       icon: ShieldCheck,
       color: 'text-[#110195] dark:text-[#FC9905]',
       bgActive: 'bg-[#110195]/10 dark:bg-blue-950/60 text-[#110195] dark:text-blue-200 border-blue-300 dark:border-blue-700/60',

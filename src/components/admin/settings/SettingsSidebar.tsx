@@ -10,6 +10,7 @@ interface SettingsSidebarProps {
   activeTab: RegisterSettingsTab;
   onSelectTab: (tab: RegisterSettingsTab) => void;
   adminEmail?: string;
+  adminRole?: string;
   isPrincipalAdmin?: boolean;
   onCloseMobile?: () => void;
 }
@@ -18,7 +19,8 @@ export function SettingsSidebar({
   activeTab,
   onSelectTab,
   adminEmail,
-  isPrincipalAdmin = true,
+  adminRole,
+  isPrincipalAdmin = false,
   onCloseMobile,
 }: SettingsSidebarProps) {
   const { language } = useLanguage();
@@ -56,7 +58,7 @@ export function SettingsSidebar({
     {
       id: 'admin' as RegisterSettingsTab,
       label: language === 'FR' ? 'Administrateurs' : 'Admin Accounts',
-      subtitle: language === 'FR' ? 'Comptes administrateurs Supabase' : 'Supabase admin accounts & roles',
+      subtitle: language === 'FR' ? 'Comptes & rôles (project_credentials)' : 'Accounts & roles (project_credentials)',
       icon: Shield,
       color: 'text-indigo-600 dark:text-indigo-400',
     },
@@ -160,10 +162,10 @@ export function SettingsSidebar({
           </div>
           <div className="truncate min-w-0">
             <div className="text-xs font-bold text-gray-900 dark:text-white truncate">
-              {adminEmail || 'admin@overseastaffing.com'}
+              {adminEmail || 'Admin'}
             </div>
             <span className="text-[10px] font-extrabold text-[#110195] dark:text-[#FC9905] uppercase tracking-wide">
-              Administrateur Authentifié
+              {adminRole || (language === 'FR' ? 'Administrateur Authentifié' : 'Authenticated Admin')}
             </span>
           </div>
         </div>

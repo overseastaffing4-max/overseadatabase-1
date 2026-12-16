@@ -1,8 +1,7 @@
-// src/components/admin/followup/FollowupPinModal.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, AlertCircle, Loader2, X, Check } from 'lucide-react';
-import { supabase } from '../../../services/supabase';
+import { siteService } from '../../../services/siteService';
 
 interface FollowupPinModalProps {
   onSuccess: () => void;
@@ -13,43 +12,18 @@ export function FollowupPinModal({ onSuccess, onCancel }: FollowupPinModalProps)
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [storedPin, setStoredPin] = useState<string | null>(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const fetchPin = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('site')
-          .select('followup_pin')
-          .eq('id', 1)
-          .single();
-
-        if (error) {
-          console.error('Error fetching followup_pin:', error);
-          setError('Configuration error. Please contact administrator.');
-          return;
-        }
-
-        setStoredPin(data?.followup_pin || '0000');
-      } catch (err) {
-        console.error('Error:', err);
-        setError('Connection error.');
-      }
-    };
-
-    fetchPin();
-  }, []);
 
   const handleClose = () => {
     if (onCancel) onCancel();
     navigate('/');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanPin = pin.trim().replace(/[^0-9]/g, '');
     
-    if (!pin) {
+    if (!cleanPin) {
       setError('Please enter your PIN code.');
       return;
     }
@@ -57,15 +31,22 @@ export function FollowupPinModal({ onSuccess, onCancel }: FollowupPinModalProps)
     setLoading(true);
     setError('');
 
-    setTimeout(() => {
-      if (pin === storedPin) {
+    try {
+      const storedPin = await siteService.getFollowupPin();
+      if (siteService.verifyPin(cleanPin, storedPin)) {
+        setError('');
+        setPin('');
         onSuccess();
       } else {
         setError('Invalid PIN code.');
         setPin('');
-        setLoading(false);
       }
-    }, 200);
+    } catch (err) {
+      console.error('Followup PIN error:', err);
+      setError('Verification error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -94,7 +75,7 @@ export function FollowupPinModal({ onSuccess, onCancel }: FollowupPinModalProps)
               Follow-up Access
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Enter your 6-digit PIN to continue
+              Enter the Follow-up PIN to continue
             </p>
           </div>
         </div>

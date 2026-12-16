@@ -5,6 +5,7 @@ import { SessionPinLockModal } from '../../common/SessionPinLockModal';
 import { Loader2 } from 'lucide-react';
 import { useInactivityTimer, INACTIVITY_STORAGE_KEYS } from '../../../hooks/useInactivityTimer';
 import AutoLockCountdownModal from '../../common/AutoLockCountdownModal';
+import { siteService } from '../../../services/siteService';
 
 interface FollowupPinGuardProps {
   children: React.ReactNode;
@@ -85,11 +86,15 @@ export function FollowupPinGuard({ children }: FollowupPinGuardProps) {
     <>
       {children}
 
-      {/* Modal de déverrouillage PIN suite à inactivité */}
+      {/* Modal de déverrouillage PIN suite à inactivité (vérifié via site.followup_pin) */}
       {isSessionLocked && (
         <SessionPinLockModal
           pinType="followup"
           title="Session Follow-up verrouillée"
+          customVerify={async (pin) => {
+            const storedPin = await siteService.getFollowupPin();
+            return siteService.verifyPin(pin, storedPin);
+          }}
           onSuccess={() => {
             setIsSessionLocked(false);
             resetTimer();

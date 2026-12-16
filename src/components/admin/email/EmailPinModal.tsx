@@ -1,11 +1,10 @@
-// src/components/admin/email/EmailPinModal.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, AlertCircle, Loader2, X, Check } from 'lucide-react';
-import { supabase } from '../../../lib/supabase';
+import { projectCredentialsService } from '../../../services/projectCredentialsService';
 
 interface EmailPinModalProps {
-  onSuccess: () => void;
+  onSuccess: (credential?: any) => void;
   onCancel: () => void;
 }
 
@@ -13,43 +12,18 @@ export function EmailPinModal({ onSuccess, onCancel }: EmailPinModalProps) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [storedPin, setStoredPin] = useState<string | null>(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const fetchPin = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('site')
-          .select('email_pin')
-          .eq('id', 1)
-          .single();
-
-        if (error) {
-          console.error('Error fetching email_pin:', error);
-          setError('Configuration error. Please contact administrator.');
-          return;
-        }
-
-        setStoredPin(data?.email_pin || '0000');
-      } catch (err) {
-        console.error('Error:', err);
-        setError('Connection error.');
-      }
-    };
-
-    fetchPin();
-  }, []);
 
   const handleClose = () => {
     if (onCancel) onCancel();
     navigate('/');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanPin = pin.trim().replace(/[^0-9]/g, '');
     
-    if (!pin) {
+    if (!cleanPin) {
       setError('Please enter your PIN code.');
       return;
     }
@@ -57,15 +31,20 @@ export function EmailPinModal({ onSuccess, onCancel }: EmailPinModalProps) {
     setLoading(true);
     setError('');
 
-    setTimeout(() => {
-      if (pin === storedPin) {
-        onSuccess();
+    try {
+      const credential = await projectCredentialsService.verifyPin(cleanPin);
+      if (credential) {
+        onSuccess(credential);
       } else {
         setError('Invalid PIN code.');
         setPin('');
-        setLoading(false);
       }
-    }, 200);
+    } catch (err) {
+      console.error('Email PIN error:', err);
+      setError('Verification error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

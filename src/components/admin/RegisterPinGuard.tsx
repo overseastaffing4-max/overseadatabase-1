@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { INACTIVITY_STORAGE_KEYS } from '../../hooks/useInactivityTimer';
 import { useSessionLock } from '../../hooks/useSessionLock';
 import AutoLockCountdownModal from '../common/AutoLockCountdownModal';
+import { siteService } from '../../services/siteService';
 
 interface RegisterPinGuardProps {
   children: React.ReactNode;
@@ -80,11 +81,12 @@ export function RegisterPinGuard({ children }: RegisterPinGuardProps) {
     <>
       {children}
 
-      {/* Modal de déverrouillage PIN suite à l'inactivité */}
+      {/* Modal de déverrouillage PIN suite à l'inactivité (vérifié via site.register_pin) */}
       {isLocked && (
         <SessionPinLockModal
           pinType="register"
           title="Employee Register Locked"
+          customVerify={(pin) => siteService.verifyRegisterPin(pin)}
           onSuccess={unlock}
           onCancel={() => {
             try {
